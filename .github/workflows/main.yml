@@ -89,7 +89,8 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           fpm build --features demos
-          fpm test
+          fpm build --tests --features extra-tests
+          fpm test --features extra-tests
         shell: msys2 {0}
 
       - name: fpm build + test (macOS)
@@ -97,11 +98,13 @@ jobs:
         run: |
           export FPM_LDFLAGS="-L$(brew --prefix)/lib"
           fpm build --features demos
-          fpm test
+          fpm build --tests --features extra-tests
+          fpm test --features extra-tests
 
       - name: fpm build + test (Linux)
         if: runner.os == 'Linux'
         run: |
           fpm build --features demos
-          fpm test
+          fpm build --tests --features extra-tests
+          fpm test --features extra-tests
 

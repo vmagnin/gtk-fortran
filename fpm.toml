@@ -81,3 +81,9 @@ demos.example = [
   { name = "tests", source-dir = "examples", main = "tests.f90" }
 ]
 
+extra-tests.test = [
+  { name = "tests_gtk_sup", source-dir = "examples", main = "tests_gtk_sup.f90" },
+  { name = "tests", source-dir = "examples", main = "tests.f90" },
+  { name = "regex", source-dir = "examples", main = "regex.f90" }
+]
+
