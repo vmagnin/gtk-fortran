@@ -20,10 +20,10 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! Last modification: vmagnin 2020-06-12 (GTK 4), 2020-07-15
+! Last modification: vmagnin 2020-06-12 (GTK 4), 2026-12-02
 !------------------------------------------------------------------------------
 
-module ln_handlers
+module hl_list_n_handlers
 !  use gtk_hl
   use gtk_hl_container
   use gtk_hl_button
@@ -237,14 +237,14 @@ contains
     call gtk_widget_show(ihwin)
     print *, "Realized"
     end subroutine activate
-end module ln_handlers
+end module hl_list_n_handlers
 
 
 program list_n
   ! LIST_N
   ! Demo of multi column list
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use ln_handlers
+  use hl_list_n_handlers
 
   implicit none
   type(c_ptr)        :: app

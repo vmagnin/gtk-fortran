@@ -20,10 +20,10 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! Last modifications: vmagnin 2020-06-12 (GTK 4), 2020-07-15
+! Last modifications: vmagnin 2020-06-12 (GTK 4), 2026-12-02
 !------------------------------------------------------------------------------
 
-module ln_handlers
+module hl_list_renderers_handlers
 !  use gtk_hl
   use gtk_hl_container
   use gtk_hl_button
@@ -367,14 +367,14 @@ contains
     ! realize the window
     call gtk_widget_show(ihwin)
     end subroutine activate
-end module ln_handlers
+end module hl_list_renderers_handlers
 
 
 program list_rend
   ! LIST_REND
   ! Demo of multi column list, with renderers
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use ln_handlers
+  use hl_list_renderers_handlers
 
   implicit none
   type(c_ptr)        :: app
