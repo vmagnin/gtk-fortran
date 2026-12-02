@@ -96,12 +96,12 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           export FPM_LDFLAGS="-L$(brew --prefix)/lib"
-		  fpm build --features demos
-		  fpm test
+          fpm build --features demos
+          fpm test
 
       - name: fpm build + test (Linux)
         if: runner.os == 'Linux'
         run: |
-		  fpm build --features demos
-		  fpm test
+          fpm build --features demos
+          fpm test
 
