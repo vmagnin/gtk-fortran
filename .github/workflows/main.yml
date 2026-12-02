@@ -92,8 +92,16 @@ jobs:
           fpm test
         shell: msys2 {0}
 
-      - name: fpm build + test (Linux, macOS)
-        if: runner.os != 'Windows'
+      - name: fpm build + test (macOS)
+        if: runner.os == 'macOS'
         run: |
-          fpm build --features demos
-          fpm test
+          export FPM_LDFLAGS="-L$(brew --prefix)/lib"
+		  fpm build --features demos
+		  fpm test
+
+      - name: fpm build + test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+		  fpm build --features demos
+		  fpm test
+
