@@ -104,7 +104,7 @@ jobs:
       - name: fpm build + test (Linux)
         if: runner.os == 'Linux'
         run: |
+          sudo apt-get install -y xvfb
           fpm build --features demos
           fpm build --tests --features extra-tests
-          fpm test --features extra-tests
-
+          xvfb-run -a fpm test --features extra-tests
