@@ -20,9 +20,9 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 ! GTK 4 version contributed by Vincent Magnin
-! Last modification: vmagnin 2020-05-28, 2022-04-05
+! Last modification: vmagnin 2020-05-28, 2026-12-02
 
-module handlers
+module cairo_basics_click_handlers
   use, intrinsic :: iso_fortran_env, only: wp=>real64
   use, intrinsic :: iso_c_binding, only: c_int, c_ptr, c_null_ptr, c_null_funptr, &
                          & c_funloc, c_null_char, c_double, c_bool
@@ -163,14 +163,14 @@ contains
     cstatus = cairo_surface_write_to_png(cairo_get_target(my_cairo_context), &
                                        & "cairo-basics-click.png"//c_null_char)
   end subroutine my_draw_function
-end module handlers
+end module cairo_basics_click_handlers
 
 ! We create a GtkApplication:
 program cairo_basics_click
   use, intrinsic :: iso_c_binding, only: c_int, c_ptr, c_funloc, c_null_char, c_null_ptr
   use gtk, only: gtk_application_new, g_signal_connect, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers, only: activate
+  use cairo_basics_click_handlers, only: activate
 
   implicit none
   integer(c_int) :: exit_status

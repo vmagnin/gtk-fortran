@@ -20,10 +20,10 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! Last modification: vmagnin 2020-06-02 (GTK 4 version), 2025-05-27
+! Last modification: vmagnin 2020-06-02 (GTK 4 version), 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_pbar_handlers
 !  use gth_hl
   use gtk_hl_container
   use gtk_hl_progress
@@ -55,13 +55,13 @@ contains
     end do
   end subroutine pending_events
 
-end module handlers
+end module hl_pbar_handlers
 
 program progress
   ! PROGRESS
   ! Examples of progress bars
 
-  use handlers
+  use hl_pbar_handlers
 
   implicit none
   integer :: t0, t1, istep

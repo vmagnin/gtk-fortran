@@ -20,10 +20,10 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! Last modification: vmagnin 2020-06-03 (GTK 4 version), 2020-07-10
+! Last modification: vmagnin 2020-06-03 (GTK 4 version), 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_containers_handlers
   use, intrinsic :: iso_c_binding
 !  use gth_hl
   use gtk_hl_container
@@ -105,13 +105,13 @@ contains
     ! realize the window
     call gtk_widget_show(win)
   end subroutine activate
-end module handlers
+end module hl_containers_handlers
 
 program containers
   ! Containers
   ! Test/demo of tables & notebooks.
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use handlers
+  use hl_containers_handlers
 
   implicit none
   type(c_ptr)        :: app

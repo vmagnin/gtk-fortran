@@ -19,7 +19,7 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !-------------------------------------------------------------------------------
 ! Vincent MAGNIN, 2020-05-12, based on gtkzero_gapp.f90
-! Last modified: 2021-01-22
+! Last modified: 2026-12-02
 ! A GTK application with two buttons.
 ! https://developer.gnome.org/gtk4/unstable/gtk-getting-started.html
 ! https://developer.gnome.org/gio/stable/GApplication.html
@@ -30,7 +30,7 @@
 !*************************************
 ! Note that events are a special type of signals, coming from
 ! the X Window system. Callback functions must have an event argument.
-module handlers
+module gtkhello_handlers
 
   use, intrinsic :: iso_c_binding, only: c_ptr, c_int, c_funloc, c_null_char
   use gtk, only: FALSE, gtk_window_set_default_size,  &
@@ -120,7 +120,7 @@ contains
     print *, "Button 1 clicked!"
   end subroutine button1clicked
 
-end module handlers
+end module gtkhello_handlers
 
 !*******************************************************************************
 ! In the main program, we declare the GTK application, connect it to its
@@ -134,7 +134,7 @@ program gtkhello
   ! significantly the compilation time:
   use gtk, only: gtk_application_new, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers
+  use gtkhello_handlers
 
   implicit none
   integer(c_int)     :: status

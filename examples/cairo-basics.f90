@@ -20,9 +20,9 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 ! Contributed by Jerry DeLisle and Vincent Magnin
-! Last modification: vmagnin 2023-04-23
+! Last modification: vmagnin 2026-12-02
 
-module handlers
+module cairo_basics_handlers
   use, intrinsic :: iso_c_binding
 
   use gtk, only: gtk_application_window_new, gtk_drawing_area_new, &
@@ -156,14 +156,14 @@ contains
     end do
   end subroutine draw
 
-end module handlers
+end module cairo_basics_handlers
 
 ! We create a GtkApplication:
 program cairo_basics
   use, intrinsic :: iso_c_binding
   use gtk, only: gtk_application_new, g_signal_connect, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers, only: activate
+  use cairo_basics_handlers, only: activate
 
   implicit none
   integer(c_int) :: exit_status

@@ -20,11 +20,11 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! GTK 4 version: vmagnin 2020-06-08, 2020-07-15
+! GTK 4 version: vmagnin 2020-06-08, 2026-12-02
 ! https://developer.gnome.org/gtk4/stable/GtkDialog.html
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_dialog_handlers
 !  use gtk_hl
   use gtk_hl_container
   use gtk_hl_button
@@ -108,12 +108,12 @@ contains
     ! Display the window
     call gtk_widget_show(win)
     end subroutine activate
-end module handlers
+end module hl_dialog_handlers
 
 
 program dialog_demo
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use handlers
+  use hl_dialog_handlers
 
   implicit none
   type(c_ptr)        :: app

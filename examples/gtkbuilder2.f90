@@ -20,9 +20,9 @@
 !
 ! Example using GtkBuilder
 ! Jens Hunger, 04-01-2011
-! Last modified: vmagnin 2020-06-20 (GTK 4 version), 2024-05-08
+! Last modified: vmagnin 2020-06-20 (GTK 4 version), 2026-12-02
 
-module widgets
+module gtkbuilder2_widgets
   use, intrinsic :: iso_c_binding
 
   implicit none
@@ -33,10 +33,10 @@ module widgets
 end module
 
 
-module handlers
+module gtkbuilder2_handlers
   use, intrinsic :: iso_c_binding
   use g, only: g_main_loop_quit
-  use widgets, only: my_gmainloop
+  use gtkbuilder2_widgets, only: my_gmainloop
 
   implicit none
 
@@ -68,13 +68,13 @@ contains
 
     print *, "Button 2 clicked!"
   end subroutine button2clicked
-end module handlers
+end module gtkbuilder2_handlers
 
 
 program gtkbuilder
   use gtk, only: gtk_init, gtk_builder_new_from_file, gtk_builder_get_object, gtk_widget_show, FALSE
   use g, only: g_object_unref, g_main_loop_new, g_main_loop_run
-  use widgets
+  use gtkbuilder2_widgets
 
   implicit none
 

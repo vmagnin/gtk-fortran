@@ -7,8 +7,9 @@
 ! http://scentric.net/tutorial/ch-treeview.html#sec-TreeView-HelloWorld
 ! varargs calls replaced & translated into Fortran: James Tappin 21-Mar-2011
 ! GTK 4 version: vmagnin 2020-05-28
+! Last modifications: vmagnin 2026-12-02
 
-module handlers
+module list_demo_handlers
   use, intrinsic :: iso_c_binding, only: c_null_char, c_null_ptr
   use gtk_sup  ! Contains iter structure and gtypes definitions
   use gtk, only: gtk_cell_renderer_text_new, gtk_window_set_child, &
@@ -126,7 +127,7 @@ contains
     call gtk_tree_view_set_model (view, model)
     call g_object_unref (model)  ! destroy model automatically with view
   end function create_view_and_model
-end module handlers
+end module list_demo_handlers
 
 !*******************************************************************************
 ! In the main program, we declare the GTK application, connect it to its
@@ -140,7 +141,7 @@ program list_demo
   ! significantly the compilation time:
   use gtk, only: gtk_application_new, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers
+  use list_demo_handlers
 
   implicit none
   integer(c_int)     :: status

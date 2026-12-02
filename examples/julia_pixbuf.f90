@@ -20,10 +20,10 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by Vincent Magnin and Jerry DeLisle
-! Last modifications: vmagnin+Ian Harvey 2019-02-21, vmagnin 2025-05-18
+! Last modifications: vmagnin+Ian Harvey 2019-02-21, vmagnin 2026-12-02
 !------------------------------------------------------------------------------
 
-module global_widgets
+module julia_pixbuf_widgets
   use, intrinsic :: iso_c_binding, only: c_ptr, c_char, c_int
   type(c_ptr) :: my_pixbuf, my_drawing_area, spinButton1, spinButton2, spinButton3
   type(c_ptr) :: textView, buffer, scrolled_window, statusBar, combo1
@@ -31,9 +31,9 @@ module global_widgets
   integer(c_int) :: nch, rowstride, width, height, pixwidth, pixheight
   logical :: computing = .false.
   character(len=80) :: string
-end module global_widgets
+end module julia_pixbuf_widgets
 
-module handlers
+module julia_pixbuf_handlers
   use gtk, only: gtk_application_window_new, gtk_window_destroy, &
   & g_signal_connect, g_signal_connect_swapped, &
   & gtk_window_set_child, gtk_expander_set_child, gtk_box_append, &
@@ -97,7 +97,7 @@ contains
   subroutine my_draw_function(widget, my_cairo_context, width, height, gdata) bind(c)
     use cairo, only: cairo_paint
     use gdk, only: gdk_cairo_set_source_pixbuf
-    use global_widgets, only: my_pixbuf
+    use julia_pixbuf_widgets, only: my_pixbuf
 
     type(c_ptr), value, intent(in)    :: widget, my_cairo_context, gdata
     integer(c_int), value, intent(in) :: width, height
@@ -111,7 +111,7 @@ contains
   ! In this example, this function is declared recursive because it can be
   ! called a second time from the Julia_set() subroutine:
   recursive subroutine firstbutton (widget, gdata ) bind(c)
-    use global_widgets
+    use julia_pixbuf_widgets
 
     integer(c_int)                 :: message_id
     type(c_ptr), value, intent(in) :: widget, gdata
@@ -153,7 +153,7 @@ contains
   subroutine firstCombo (widget, gdata ) bind(c)
     use, intrinsic :: iso_c_binding, only: c_double, c_f_pointer
     use gtk_sup, only: c_f_string_copy_alloc
-    use global_widgets
+    use julia_pixbuf_widgets
 
     type(c_ptr), value, intent(in) :: widget, gdata
     real(c_double)                 :: x, y
@@ -196,7 +196,7 @@ contains
   ! GtkButton signal emitted by the button "Save as PNG":
   subroutine secondbutton (widget, gdata) bind(c)
     use gdk_pixbuf, only: gdk_pixbuf_savev
-    use global_widgets
+    use julia_pixbuf_widgets
 
     type(c_ptr), value, intent(in) :: widget, gdata
     integer(c_int)                 :: cstatus, message_id
@@ -227,7 +227,7 @@ contains
   ! to pause and a second time to end pause (from the "do while" loop):
   recursive subroutine firstToggle (widget, gdata) bind(c)
     use, intrinsic :: iso_c_binding, only: c_long
-    use global_widgets
+    use julia_pixbuf_widgets
 
     type(c_ptr), value, intent(in) :: widget, gdata
     integer(c_int)                 :: message_id
@@ -263,7 +263,7 @@ contains
     use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_f_pointer, c_null_funptr
     use gdk_pixbuf, only: gdk_pixbuf_get_n_channels, gdk_pixbuf_get_pixels, &
                       & gdk_pixbuf_get_rowstride, gdk_pixbuf_new
-    use global_widgets
+    use julia_pixbuf_widgets
     implicit none
     type(c_ptr), value, intent(in)  :: app, gdata
     ! Pointers toward our GTK widgets:
@@ -410,7 +410,7 @@ contains
   !*********************************************
   subroutine Julia_set(xmin, xmax, ymin, ymax, c, itermax)
     use, intrinsic :: iso_c_binding
-    use global_widgets
+    use julia_pixbuf_widgets
 
     integer     :: i, j, k, p, itermax
     real(wp)    :: x, y, xmin, xmax, ymin, ymax ! coordinates in the complex plane
@@ -477,7 +477,7 @@ contains
                                       & string//C_NEW_LINE//c_null_char, -1_c_int)
   end subroutine Julia_set
 
-end module handlers
+end module julia_pixbuf_handlers
 
 !*******************************************************************************
 ! In the main program, we declare the GTK application, connect it to its
@@ -491,7 +491,7 @@ program julia_pixbuf
   ! significantly the compilation time:
   use gtk, only: gtk_application_new, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers
+  use julia_pixbuf_handlers
 
   implicit none
   integer(c_int)     :: status

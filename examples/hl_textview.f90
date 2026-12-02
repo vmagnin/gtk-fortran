@@ -21,10 +21,10 @@
 !------------------------------------------------------------------------------
 ! Contributed jtappin.
 ! Last modifications: vmagnin+Ian Harvey, 2020-02-03
-! GTK 4 version: vmagnin 2020-06-02, 2022-05-06
+! GTK 4 version: vmagnin 2020-06-02, 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_textview_handlers
   use, intrinsic :: iso_c_binding
 !  use gtk_hl
   use gtk_hl_container
@@ -228,14 +228,14 @@ contains
     ! Realize the window
     call gtk_widget_show(win)
   end subroutine activate
-end module handlers
+end module hl_textview_handlers
 
 
 program ztext
   ! ZTEXT
   ! Simple multiline text box example
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use handlers
+  use hl_textview_handlers
 
   implicit none
   type(c_ptr)        :: app

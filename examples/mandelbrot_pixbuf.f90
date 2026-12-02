@@ -20,9 +20,9 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 ! Contributed by Jerry DeLisle and Vincent Magnin
-! Last modification: vmagnin 2022-04-05
+! Last modification: vmagnin 2026-12-02
 
-module handlers
+module mandelbrot_pixbuf_handlers
   use gtk, only: gtk_window_set_child, gtk_drawing_area_new, &
   & gtk_drawing_area_set_content_width, gtk_drawing_area_set_content_height, &
   & gtk_drawing_area_set_draw_func, &
@@ -84,7 +84,7 @@ contains
     call cairo_paint(my_cairo_context)
   end subroutine my_draw_function
 
-end module handlers
+end module mandelbrot_pixbuf_handlers
 
 
 module scientific_computation
@@ -100,7 +100,7 @@ contains
   subroutine Mandelbrot_set(my_drawing_area, xmin, xmax, ymin, ymax, itermax)
     ! Whole set: xmin=-2.0_wp, xmax=+1.0_wp, ymin=-1.5_wp, ymax=+1.5_wp, itermax=1000
     ! Seahorse valley:  around x=-0.743643887037151, y=+0.13182590420533, itermax=5000
-    use handlers
+    use mandelbrot_pixbuf_handlers
 
     type(c_ptr)   :: my_drawing_area
     integer       :: i, j, k, p, itermax
@@ -178,7 +178,7 @@ end module scientific_computation
 !***********************************************
 program mandelbrot
   use, intrinsic :: iso_c_binding, only: c_ptr, c_null_funptr, c_funloc, c_f_pointer
-  use handlers
+  use mandelbrot_pixbuf_handlers
   use scientific_computation
 
   implicit none

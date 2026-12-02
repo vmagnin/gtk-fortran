@@ -20,9 +20,9 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 ! Contributed by Jens Hunger, vmagnin
-! Last modifications: vmagnin 2020-05-28, 2022-07-20
+! Last modifications: vmagnin 2020-05-28, 2026-12-02
 
-module widgets
+module notebooks_widgets
   use, intrinsic :: iso_c_binding
 
   implicit none
@@ -36,7 +36,7 @@ module widgets
 end module
 
 
-module handlers
+module notebooks_handlers
   use, intrinsic :: iso_c_binding
 
   use gtk, only: gtk_window_set_title, gtk_notebook_popup_enable, &
@@ -64,7 +64,7 @@ module handlers
 
   use gtk_sup, only: convert_c_string_scalar
 
-  use widgets
+  use notebooks_widgets
 
   implicit none
 
@@ -305,7 +305,7 @@ contains
     call gtk_widget_show(mainwindow)
 
   end subroutine activate
-end module handlers
+end module notebooks_handlers
 
 !*******************************************************************************
 ! In the main program, we declare the GTK application, connect it to its
@@ -318,7 +318,7 @@ program notebooks
   ! significantly the compilation time:
   use gtk, only: gtk_application_new, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers
+  use notebooks_handlers
 
   implicit none
   integer(c_int) :: status

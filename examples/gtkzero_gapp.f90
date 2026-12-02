@@ -19,7 +19,7 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !-------------------------------------------------------------------------------
 ! Vincent MAGNIN, 2020-02-18
-! Last modified: 2020-05-07
+! Last modified: 2026-12-02
 ! This example just creates a GTK application with an empty window.
 ! https://developer.gnome.org/gtk4/unstable/gtk-getting-started.html
 ! https://developer.gnome.org/gio/stable/GApplication.html
@@ -28,7 +28,7 @@
 !*************************************
 ! User defined event handlers go here
 !*************************************
-module handlers
+module gtkzero_gapp_handlers
 
   use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
   use gtk, only: gtk_window_set_default_size, gtk_window_set_title, &
@@ -53,7 +53,7 @@ contains
     call gtk_widget_show(window)
   end subroutine activate
 
-end module handlers
+end module gtkzero_gapp_handlers
 
 !*********************************************************************************************
 ! In the main program, we declare the GTK application, connect it to its "activate" function
@@ -67,7 +67,7 @@ program gtkzero
   use gtk, only: gtk_application_new, g_signal_connect, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
 
-  use handlers
+  use gtkzero_gapp_handlers
 
   implicit none
   integer(c_int)     :: status

@@ -21,10 +21,10 @@
 !------------------------------------------------------------------------------
 ! This program is used to test various GTK widgets and functions
 ! Contributors: Vincent Magnin, James Tappin
-! GTK 4 version: vmagnin 2020-05-28, 2026-11-07
+! GTK 4 version: vmagnin 2020-05-28, 2026-12-02
 !------------------------------------------------------------------------------
 
-module various_functions
+module bazaar_various_functions
   use, intrinsic :: iso_c_binding
   use gtk_sup, only: c_f_string_copy_alloc
   implicit none
@@ -72,10 +72,10 @@ module various_functions
     call c_f_string_copy_alloc(g_format_size (123456789_c_int64_t), my_string)
     print *, "g_format_size: ", my_string
   end subroutine some_glib_functions
-end module various_functions
+end module bazaar_various_functions
 
 
-module my_widgets
+module bazaar_widgets
   use, intrinsic :: iso_c_binding
 
   implicit none
@@ -92,7 +92,7 @@ module my_widgets
 end module
 
 
-module handlers
+module bazaar_handlers
   use gtk, only: gtk_about_dialog_new, gtk_about_dialog_set_authors, &
   & gtk_about_dialog_set_comments, &
   & gtk_about_dialog_set_license_type, GTK_LICENSE_GPL_3_0, &
@@ -130,7 +130,7 @@ module handlers
   use gdk_pixbuf, only: gdk_pixbuf_get_has_alpha, gdk_pixbuf_get_n_channels, &
   & gdk_pixbuf_get_pixels, gdk_pixbuf_get_rowstride, gdk_pixbuf_new
 
-  use my_widgets
+  use bazaar_widgets
 
   implicit none
 
@@ -143,7 +143,7 @@ contains
   ! We use a subroutine because it should return void.
   ! The GUI is defined here.
   subroutine activate(app, gdata) bind(c)
-    use various_functions, only: some_glib_functions
+    use bazaar_various_functions, only: some_glib_functions
 
     type(c_ptr), value, intent(in)  :: app, gdata
     type(c_ptr) :: css_provider
@@ -411,7 +411,7 @@ contains
 
     call gtk_widget_show(dialog)
   end subroutine aboutbutton
-end module handlers
+end module bazaar_handlers
 
 !*******************************************************************************
 ! In the main program, we declare the GTK application, connect it to its
@@ -422,7 +422,7 @@ program bazaar
   use, intrinsic :: iso_c_binding
   use gtk, only: gtk_application_new, G_APPLICATION_FLAGS_NONE, g_signal_connect
   use g, only: g_application_run, g_object_unref
-  use handlers, only: activate
+  use bazaar_handlers, only: activate
 
   implicit none
   integer(c_int) :: status

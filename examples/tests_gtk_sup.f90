@@ -20,12 +20,12 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 !==============================================================================
-! Contributed by Vincent MAGNIN, 2022-05-06, last modified: 2025-05-25
+! Contributed by Vincent MAGNIN, 2022-05-06, last modified: 2026-12-02
 !
 ! This program is testing functions of the gtk_sup module.
 !==============================================================================
 
-module tests
+module tests_gtk_sup_module
   use gtk_sup
   use, intrinsic :: iso_c_binding
   use gtk, only: TRUE, FALSE, gtk_init, gtk_label_new, gtk_label_get_text
@@ -159,11 +159,11 @@ contains
 
   end function test_gvalue_routines
 
-end module tests
+end module tests_gtk_sup_module
 
 
 program tests_gtk_sup
-  use tests
+  use tests_gtk_sup_module
 
   implicit none
   integer :: errors = 0

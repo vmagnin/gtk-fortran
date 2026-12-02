@@ -19,12 +19,12 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !-------------------------------------------------------------------------------
 ! Contributed by: Jerry DeLisle, 2021-02-24
-! Last modifications: vmagnin 2025-05-05
+! Last modifications: vmagnin 2026-12-02
 ! This example demonstrates a menu bar and is based on:
 !   https://github.com/ToshioCP/Gtk4-tutorial/blob/main/src/menu/menu2.c
 !-------------------------------------------------------------------------------
 
-module handlers
+module menubar_handlers
   use gtk, only: gtk_application_new, g_signal_connect, FALSE, TRUE, &
                & gtk_window_maximize, gtk_window_unmaximize, &
                & gtk_css_provider_load_from_data, gtk_application_window_new, &
@@ -188,10 +188,10 @@ contains
 
     call gtk_window_present (win)
   end subroutine
-end module handlers
+end module menubar_handlers
 
 program menu_example
-  use handlers
+  use menubar_handlers
 
   implicit none
 

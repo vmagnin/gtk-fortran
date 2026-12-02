@@ -20,11 +20,11 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! Last modifications: vmagnin 2020-06-18 (GTK 4 version), 2020-12-17
+! Last modifications: vmagnin 2020-06-18 (GTK 4 version), 2026-12-02
 ! Demo of file choosers.
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_choosers_handlers
 !  use gtk_hl
   use gtk_hl_container
   use gtk_hl_button
@@ -223,12 +223,12 @@ contains
     ! Realise & enter event loop
     call gtk_widget_show(window)
   end subroutine activate
-end module handlers
+end module hl_choosers_handlers
 
 
 program choosers_demo
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use handlers
+  use hl_choosers_handlers
 
   implicit none
   type(c_ptr)        :: app

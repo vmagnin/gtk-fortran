@@ -21,10 +21,10 @@
 !------------------------------------------------------------------------------
 ! Contributed by Jerry DeLisle and Vincent Magnin
 ! GTK 4 version: vmagnin 2020-05-19
-! Last modifications: vmagnin 2023-04-25
+! Last modifications: vmagnin 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module cairo_tests_handlers
   use gtk, only: gtk_application_window_new, gtk_window_set_child, &
   & gtk_drawing_area_set_content_width, gtk_drawing_area_set_content_height, &
   & gtk_drawing_area_set_draw_func, gtk_drawing_area_new, &
@@ -268,7 +268,7 @@ contains
     print '(A, F6.2, A)', "System time = ", t1-t0, " s"
   end subroutine mandelbrot_set
 
-end module handlers
+end module cairo_tests_handlers
 
 !***********************************************************
 ! We create a GtkApplication:
@@ -277,7 +277,7 @@ program cairo_tests
   use, intrinsic :: iso_c_binding
   use gtk, only: gtk_application_new, g_signal_connect, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers, only: activate
+  use cairo_tests_handlers, only: activate
 
   implicit none
   integer(c_int) :: exit_status

@@ -21,10 +21,10 @@
 !------------------------------------------------------------------------------
 ! Contributed by Jerry DeLisle and Vincent Magnin
 ! Event handling & Zoom : James Tappin
-! Last modifications: vmagnin 2020-12-18, 2021-01-22
+! Last modifications: vmagnin 2020-12-18, 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module mandelbrot_pixbuf_zoom_handlers
   use cairo, only: cairo_paint
   use gdk, only: gdk_cairo_set_source_pixbuf
   use gdk_pixbuf, only: gdk_pixbuf_get_n_channels, gdk_pixbuf_get_pixels, &
@@ -407,14 +407,14 @@ contains
     call Mandelbrot_set(my_drawing_area, 1000_c_int)
 
   end subroutine activate
-end module handlers
+end module mandelbrot_pixbuf_zoom_handlers
 
 ! We create a GtkApplication:
 program mandelbrot_pixbuf_zoom
   use, intrinsic :: iso_c_binding, only: c_int, c_ptr, c_funloc, c_null_char, c_null_ptr
   use gtk, only: gtk_application_new, g_signal_connect, G_APPLICATION_FLAGS_NONE
   use g, only: g_application_run, g_object_unref
-  use handlers, only: activate
+  use mandelbrot_pixbuf_zoom_handlers, only: activate
 
   implicit none
   integer(c_int) :: exit_status

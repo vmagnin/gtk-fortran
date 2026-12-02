@@ -23,7 +23,7 @@
 ! Last modification: vmagnin 2020-05-28 (GTK 4), 2020-07-14
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_sliders2_handlers
   use gtk_hl_container
   use gtk_hl_button
   use gtk_hl_spin_slider
@@ -150,13 +150,13 @@ contains
     ! Realize:
     call gtk_widget_show(win)
   end subroutine activate
-end module handlers
+end module hl_sliders2_handlers
 
 program sliders_2
   ! SLIDERS
   ! Demo of sliders & spin buttons
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use handlers
+  use hl_sliders2_handlers
 
   implicit none
   type(c_ptr)        :: app

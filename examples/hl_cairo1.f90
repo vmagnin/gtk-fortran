@@ -21,10 +21,10 @@
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin,
 ! originally derived from cairo_basics.f90 by Vincent Magnin & Jerry DeLisle
-! Last modifications: vmagnin 2020-06-17 (GTK 4), 2025-05-27
+! Last modifications: vmagnin 2020-06-17 (GTK 4), 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_cairo1_handlers
   use, intrinsic :: iso_c_binding
 
   !********************************
@@ -249,12 +249,12 @@ contains
     call gtk_widget_show(my_window)
     call draw_pattern(my_drawing_area)
   end subroutine activate
-end module handlers
+end module hl_cairo1_handlers
 
 
 program cairo_basics_click
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char, c_null_ptr
-  use handlers
+  use hl_cairo1_handlers
 
   implicit none
   type(c_ptr)        :: app

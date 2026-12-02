@@ -20,10 +20,10 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin.
-! Last modification: vmagnin 2020-05-28 (GTK 4), 2020-07-14
+! Last modification: vmagnin 2020-05-28 (GTK 4), 2026-12-02
 !------------------------------------------------------------------------------
 
-module handlers
+module hl_sliders_handlers
   use gtk_hl_container
   use gtk_hl_button
   use gtk_hl_spin_slider
@@ -130,14 +130,14 @@ contains
     ! Realize & enter event loop
     call gtk_widget_show(win)
   end subroutine activate
-end module handlers
+end module hl_sliders_handlers
 
 
 program sliders
   ! SLIDERS
   ! Demo of sliders & spin buttons
   use, intrinsic :: iso_c_binding, only: c_ptr, c_funloc, c_null_char
-  use handlers
+  use hl_sliders_handlers
 
   implicit none
   type(c_ptr)        :: app
