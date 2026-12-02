@@ -6,6 +6,14 @@ This directory contains example programs for the GTK 4 version of gtk-fortran. T
 $ gfortran <name>.f90 -o <name> $(pkg-config --cflags --libs gtk-4-fortran)
 ```
 
+You can also build examples (except `gtkbuilder2.f90`) with:
+
+```bash
+$ fpm build --features demos
+```
+
+The binaries will be in the same directory as the library binaries.
+
 Among those examples:
 
 - `gtkzero_gapp.f90` just opens an empty GTK window. Based on GtkApplication and GApplication.

@@ -88,12 +88,12 @@ jobs:
       - name: fpm build + test (Windows)
         if: runner.os == 'Windows'
         run: |
-          fpm build
+          fpm build --features demos
           fpm test
         shell: msys2 {0}
 
       - name: fpm build + test (Linux, macOS)
         if: runner.os != 'Windows'
         run: |
-          fpm build
+          fpm build --features demos
           fpm test

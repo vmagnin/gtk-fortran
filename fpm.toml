@@ -39,3 +39,45 @@ test = false
 implicit-typing = false
 implicit-external = false
 source-form = "free"
+
+[features]
+demos.example = [
+  # bazaar will work, but its file demo_sound.ogg won't be available:
+  { name = "bazaar", source-dir = "examples", main = "bazaar.f90" },
+  { name = "cairo-basics-click", source-dir = "examples", main = "cairo-basics-click.f90" },
+  { name = "cairo-basics", source-dir = "examples", main = "cairo-basics.f90" },
+  { name = "cairo-tests", source-dir = "examples", main = "cairo-tests.f90" },
+  { name = "gio_demo", source-dir = "examples", main = "gio_demo.f90" },
+  # gtkbuilder2 needs its gtkbuilder.ui file:
+  # { name = "gtkbuilder2", source-dir = "examples", main = "gtkbuilder2.f90" },
+  { name = "gtkhello", source-dir = "examples", main = "gtkhello.f90" },
+  { name = "gtkzero_gapp", source-dir = "examples", main = "gtkzero_gapp.f90" },
+  { name = "hl_assistant", source-dir = "examples", main = "hl_assistant.f90" },
+  { name = "hl_cairo1", source-dir = "examples", main = "hl_cairo1.f90" },
+  { name = "hl_cairo_clock", source-dir = "examples", main = "hl_cairo_clock.f90" },
+  { name = "hl_cairo_viewer", source-dir = "examples", main = "hl_cairo_viewer.f90" },
+  { name = "hl_choosers", source-dir = "examples", main = "hl_choosers.f90" },
+  { name = "hl_combo", source-dir = "examples", main = "hl_combo.f90" },
+  { name = "hl_containers", source-dir = "examples", main = "hl_containers.f90" },
+  { name = "hl_dialog", source-dir = "examples", main = "hl_dialog.f90" },
+  { name = "hl_infobar", source-dir = "examples", main = "hl_infobar.f90" },
+  { name = "hl_list1", source-dir = "examples", main = "hl_list1.f90" },
+  { name = "hl_list_n", source-dir = "examples", main = "hl_list_n.f90" },
+  { name = "hl_list_renderers", source-dir = "examples", main = "hl_list_renderers.f90" },
+  { name = "hl_pbar", source-dir = "examples", main = "hl_pbar.f90" },
+  { name = "hl_sliders2", source-dir = "examples", main = "hl_sliders2.f90" },
+  { name = "hl_sliders", source-dir = "examples", main = "hl_sliders.f90" },
+  { name = "hl_textview", source-dir = "examples", main = "hl_textview.f90" },
+  { name = "hl_tree", source-dir = "examples", main = "hl_tree.f90" },
+  { name = "julia_pixbuf", source-dir = "examples", main = "julia_pixbuf.f90" },
+  { name = "list_demo", source-dir = "examples", main = "list_demo.f90" },
+  { name = "mandelbrot_pixbuf", source-dir = "examples", main = "mandelbrot_pixbuf.f90" },
+  { name = "mandelbrot_pixbuf_zoom", source-dir = "examples", main = "mandelbrot_pixbuf_zoom.f90" },
+  { name = "menubar", source-dir = "examples", main = "menubar.f90" },
+  { name = "notebooks", source-dir = "examples", main = "notebooks.f90" },
+  { name = "pixbuf_without_gui", source-dir = "examples", main = "pixbuf_without_gui.f90" },
+  { name = "regex", source-dir = "examples", main = "regex.f90" },
+  { name = "tests_gtk_sup", source-dir = "examples", main = "tests_gtk_sup.f90" },
+  { name = "tests", source-dir = "examples", main = "tests.f90" }
+]
+
