@@ -15,6 +15,11 @@ test = [
   { name = "regex", source-dir = "examples", main = "regex.f90" }
 ]
 
+[[executable]]
+name = "gtk-4-fortran"
+source-dir = "src"
+main = "gtk-fortran.f90"
+
 # When gtk-fortran is used as a fpm dependency, fpm will automatically discover
 # the gtk-fortran modules in the gtk-fortran/src/ directory.
 
