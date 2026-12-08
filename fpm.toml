@@ -9,6 +9,12 @@ homepage = "https://github.com/vmagnin/gtk-fortran/wiki"
 categories = ["graphics", "GUI"]
 keywords = ["gtk-fortran", "GUI", "GTK", "fpm"]
 
+test = [
+  { name = "tests_gtk_sup", source-dir = "examples", main = "tests_gtk_sup.f90" },
+  { name = "tests", source-dir = "examples", main = "tests.f90" },
+  { name = "regex", source-dir = "examples", main = "regex.f90" }
+]
+
 # When gtk-fortran is used as a fpm dependency, fpm will automatically discover
 # the gtk-fortran modules in the gtk-fortran/src/ directory.
 
@@ -80,10 +86,3 @@ demos.example = [
   { name = "tests_gtk_sup", source-dir = "examples", main = "tests_gtk_sup.f90" },
   { name = "tests", source-dir = "examples", main = "tests.f90" }
 ]
-
-extra-tests.test = [
-  { name = "tests_gtk_sup", source-dir = "examples", main = "tests_gtk_sup.f90" },
-  { name = "tests", source-dir = "examples", main = "tests.f90" },
-  { name = "regex", source-dir = "examples", main = "regex.f90" }
-]
-
