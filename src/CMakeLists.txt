@@ -21,7 +21,7 @@
 #=============================================================================
 # Contributed by Kyle Horne: 05.11.2011
 # Last modifications: Jens Hunger: 03/06/2013, ArmstrongJ: 07/04/2016,
-#   vmagnin: 2021-05-13, 2022-10-05
+#   vmagnin: 2021-05-13, 2026-12-08
 #
 # CMAKE build file for gtk-fortran
 
@@ -74,6 +74,9 @@ set_property(TARGET gtk-fortran_object PROPERTY POSITION_INDEPENDENT_CODE TRUE)
 add_library(gtk-fortran_static STATIC $<TARGET_OBJECTS:gtk-fortran_object>)
 add_library(gtk-fortran_shared SHARED $<TARGET_OBJECTS:gtk-fortran_object>)
 target_link_libraries(gtk-fortran_shared ${GTK_LIBRARIES})
+
+# That directory is not created by Ninja (see Issue #292):
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/modules")
 
 set_target_properties(gtk-fortran_static gtk-fortran_shared PROPERTIES
   OUTPUT_NAME ${gtk_V_fortran}
