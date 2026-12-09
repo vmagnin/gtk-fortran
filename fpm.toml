@@ -43,7 +43,7 @@ link = [
   "glib-2.0" ]
 
 [install]
-library = false
+library = true
 test = false
 
 [fortran]
