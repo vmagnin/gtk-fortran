@@ -87,6 +87,40 @@ contains
   end function test_gtype_constants
 
 
+  integer function test_gerror() result(errors)
+    use g, only: g_key_file_new, g_key_file_get_string, g_key_file_free, g_error_free
+    type(gerror), pointer :: gerr   ! c_f_pointer() requires a Fortran POINTER
+    type(c_ptr), target :: err
+    type(c_ptr) :: kf, p_str
+    character(:), allocatable :: message
+
+    errors = 0
+    kf = g_key_file_new()
+    err = c_null_ptr
+    p_str = g_key_file_get_string(kf, "group"//c_null_char, "key"//c_null_char, c_loc(err))
+
+    if (.not. c_associated(err)) then
+      print '(A)', "ERROR: no GError was returned by g_key_file_get_string"
+      errors = errors + 1
+    else
+      call c_f_pointer(err, gerr)
+      if (.not. c_associated(gerr%message)) then
+        print '(A)', "ERROR: empty GError message pointer"
+        errors = errors + 1
+      else
+        call c_f_string_copy_alloc(gerr%message, message)
+        print '(A)', "GError message: '"//message//"'"
+        if (len(message) == 0) then
+          errors = errors + 1
+        end if
+      end if
+      call g_error_free(err)
+      gerr => null()   ! the memory was freed by g_error_free(), do not touch it again
+    end if
+    call g_key_file_free(kf)
+  end function test_gerror
+
+
   integer function test_types_and_clear() result(errors)
     type(gtktreeiter), target :: iter
     type(gvalue) :: val
@@ -572,6 +606,9 @@ program tests_gtk_sup
   print *
   print '(A)', "> test_gtype_constants()"
   errors = errors + test_gtype_constants()
+  print *
+  print '(A)', "> test_gerror()"
+  errors = errors + test_gerror()
   print *
   print '(A)', "> test_types_and_clear()"
   errors = errors + test_types_and_clear()
