@@ -44,7 +44,7 @@ module tests
     g_variant_get_uint64, g_variant_new_string, g_variant_get_type_string, &
     g_unichar_toupper, g_unichar_tolower, &
     g_get_home_dir, g_get_host_name, g_get_monotonic_time, g_get_real_time, &
-    g_path_is_absolute, g_strcmp0, g_bit_nth_lsf
+    g_path_is_absolute, g_strcmp0, g_bit_nth_lsf, g_ascii_dtostr
 
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
@@ -834,6 +834,40 @@ contains
   end function
 
 
+  integer function test_gdouble_string()
+    integer :: errors, i, j
+    real(c_double) :: d, d2
+    character(kind=c_char), dimension(64) :: buffer
+    character(len=64) :: fstr
+    type(c_ptr) :: ret
+    !gchar *             g_ascii_dtostr         (gchar *buffer, gsize buf_len, gdouble d);
+    errors = 0
+    do i = 1, 1000
+      d = g_random_double_range(-1.0e10_c_double, +1.0e10_c_double)
+      ret = g_ascii_dtostr(buffer, int(64, c_int), d)
+      if (.not. c_associated(ret)) then
+        print *, "ERROR g_ascii_dtostr returned NULL"
+        errors = errors + 1
+        cycle
+      end if
+      fstr = ' '
+      j = 1
+      do while ((buffer(j) /= c_null_char) .and. (j <= 64))
+        fstr(j:j) = buffer(j)
+        j = j + 1
+      end do
+      ! g_ascii_dtostr always uses '.' as decimal separator:
+      read(fstr, *) d2
+      if (d /= d2) then
+        print *, "ERROR g_ascii_dtostr round trip:", d, trim(fstr), d2
+        errors = errors + 1
+      end if
+    end do
+
+    test_gdouble_string = errors
+  end function
+
+
   integer function test_gboolean_in_out()
     integer(c_int) :: l1, l2, l3, l4
     integer :: errors
@@ -952,6 +986,8 @@ program gtk_fortran_test
   errors = errors + test_gvariant_type_string()
   print '(A)', "test_C_string_array()"
   errors = errors + test_C_string_array()
+  print '(A)', "test_gdouble_string()"
+  errors = errors + test_gdouble_string()
   print '(A)', "test_gdouble_in_out()"
   errors = errors +  test_gdouble_in_out()
   print '(A)', "test_gulong_in()"
