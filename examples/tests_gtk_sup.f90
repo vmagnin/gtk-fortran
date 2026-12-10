@@ -31,7 +31,8 @@ module tests_gtk_sup_module
   use gtk, only: TRUE, FALSE, gtk_init, gtk_label_new, gtk_label_get_text
   use g, only: g_value_init, g_value_unset, g_value_set_int, g_value_get_int, &
              & g_value_set_double, g_value_get_double, g_value_get_pointer, &
-             & g_value_set_pointer, g_value_copy
+             & g_value_set_pointer, g_value_copy, g_value_set_int64, &
+             & g_value_get_int64, g_value_set_string, g_value_get_string
 
   implicit none
 
@@ -363,6 +364,34 @@ contains
     errors = 0
   end function test_date_routines
 
+
+  integer function test_date_and_os() result(errors)
+    character(29) :: d
+    logical :: is_unix
+
+    errors = 0
+    d = fmt_date()
+    print '(A)', d
+    if ((d(5:5) /= "-") .or. (d(8:8) /= "-") .or. (d(11:11) /= "T") .or. &
+       & (d(14:14) /= ":") .or. (d(17:17) /= ":") .or. (d(27:27) /= ":")) then
+      print '(A)', "ERROR fmt_date separators:", d
+      errors = errors + 1
+    end if
+    if (verify(d(1:10), "0123456789-") /= 0) then
+      print '(A)', "ERROR fmt_date date part:", d(1:10)
+      errors = errors + 1
+    end if
+
+    ! is_UNIX_OS must be constant during the execution:
+    is_unix = is_UNIX_OS()
+    if (is_unix .neqv. is_UNIX_OS()) then
+      print '(A)', "ERROR is_UNIX_OS is not stable"
+      errors = errors + 1
+    end if
+    print '(A,L1)', "is_UNIX_OS: ", is_unix
+  end function test_date_and_os
+
+
   ! https://docs.gtk.org/gobject/method.Value.init.html
   integer function test_gvalue_routines() result(errors)
     type(gvalue), target :: val, val2   ! GValue (opaque) structures
@@ -418,6 +447,116 @@ contains
 
   end function test_gvalue_routines
 
+
+  integer function test_gvalue_more() result(errors)
+    use g, only: g_value_set_int64, g_value_get_int64, &
+               & g_value_set_string, g_value_get_string
+    type(gvalue), target :: val
+    type(c_ptr) :: p_val, p_str
+    character(:), allocatable :: str
+
+    errors = 0
+    ! gint64 GValue:
+    p_val = c_loc(val)
+    p_val = g_value_init(p_val, G_TYPE_INT64)
+    call g_value_set_int64(p_val, -1234567890123_c_int64_t)
+    if (g_value_get_int64(p_val) /= -1234567890123_c_int64_t) then
+      print '(A)', "ERROR g_value_get_int64"
+      errors = errors + 1
+    end if
+    call g_value_unset(p_val)
+
+    ! string GValue, converted with c_f_string_copy_alloc:
+    p_val = g_value_init(p_val, G_TYPE_STRING)
+    call g_value_set_string(p_val, "gtk-fortran"//c_null_char)
+    p_str = g_value_get_string(p_val)
+    if (.not. c_associated(p_str)) then
+      print '(A)', "ERROR g_value_get_string returned NULL"
+      errors = errors + 1
+    else
+      call c_f_string_copy_alloc(p_str, str)
+      if (str /= "gtk-fortran") then
+        print '(A)', "ERROR g_value_get_string:", str
+        errors = errors + 1
+      end if
+    end if
+    call g_value_unset(p_val)
+  end function test_gvalue_more
+
+
+  integer function test_logical_conversions() result(errors)
+    logical :: l
+    logical(1) :: l1
+
+    errors = 0
+    ! c_f_logical: any gboolean different of FALSE must be true:
+    if (c_f_logical(TRUE) .neqv. .true.) then
+      print '(A)', "ERROR c_f_logical (TRUE)"
+      errors = errors + 1
+    end if
+    if (c_f_logical(FALSE) .neqv. .false.) then
+      print '(A)', "ERROR c_f_logical (FALSE)"
+      errors = errors + 1
+    end if
+    if ((c_f_logical(1_c_int) .neqv. .true.) .or. (c_f_logical(-1_c_int) .neqv. .true.)) then
+      print '(A)', "ERROR c_f_logical (non zero)"
+      errors = errors + 1
+    end if
+
+    ! Round trips with the generic f_c_logical:
+    if ((f_c_logical(.true.) /= TRUE) .or. (f_c_logical(.false.) /= FALSE)) then
+      print '(A)', "ERROR f_c_logical4"
+      errors = errors + 1
+    end if
+    l = c_f_logical(f_c_logical(.true.))
+    if (.not. l) then
+      print '(A)', "ERROR f_c_logical round trip"
+      errors = errors + 1
+    end if
+    l1 = .true.
+    if (f_c_logical(l1) /= TRUE) then
+      print '(A)', "ERROR f_c_logical1"
+      errors = errors + 1
+    end if
+  end function test_logical_conversions
+
+
+  integer function test_copy_file() result(errors)
+    integer :: unit, io
+    character(len=256) :: line
+    character(*), parameter :: source = "tests_gtk_sup_input.tmp"
+    character(*), parameter :: destination = "tests_gtk_sup_copy.tmp"
+
+    errors = 0
+    open(newunit=unit, file=source, status="replace", action="write")
+    write(unit, '(A)') "first line"
+    write(unit, '(A)') "second line"
+    close(unit)
+
+    call copy_file(source, destination)
+
+    open(newunit=unit, file=destination, status="old", action="read")
+    read(unit, '(A)', iostat=io) line
+    if ((io /= 0) .or. (trim(line) /= "first line")) then
+      print '(A)', "ERROR copy_file: first line"
+      errors = errors + 1
+    end if
+    read(unit, '(A)', iostat=io) line
+    if ((io /= 0) .or. (trim(line) /= "second line")) then
+      print '(A)', "ERROR copy_file: second line"
+      errors = errors + 1
+    end if
+    read(unit, '(A)', iostat=io) line
+    if (io == 0) then
+      print '(A)', "ERROR copy_file: too many lines"
+      errors = errors + 1
+    end if
+    close(unit, status="delete")
+
+    ! Remove the source file:
+    open(newunit=unit, file=source, status="old", action="read")
+    close(unit, status="delete")
+  end function test_copy_file
 end module tests_gtk_sup_module
 
 
@@ -452,9 +591,22 @@ program tests_gtk_sup
   print '(A)', "> test_date_routines()"
   errors = errors + test_date_routines()
   print *
+  print '(A)', "> test_date_and_os()"
+  errors = errors + test_date_and_os()
+  print *
   print '(A)', "> test_gvalue_routines()"
   errors = errors + test_gvalue_routines()
-
+  print *
+  print '(A)', "> test_gvalue_more()"
+  errors = errors + test_gvalue_more()
+  print *
+  print '(A)', "> test_logical_conversions()"
+  errors = errors + test_logical_conversions()
+  print *
+  print '(A)', "> test_copy_file()"
+  errors = errors + test_copy_file()
+  print *
+ 
   print *
   if (errors == 0) then
     print '(A)', "No error"
