@@ -20,8 +20,8 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 !==============================================================================
-! Contributed by Vincent MAGNIN, 2022-05-06, last modified: 2026-12-10
-!
+! Contributed by Vincent MAGNIN, 2022-05-06
+! last modified: 2026-12-10
 ! This program is testing functions of the gtk_sup module.
 !==============================================================================
 
@@ -603,48 +603,47 @@ program tests_gtk_sup
   call gtk_init()
 
   print '(A)', "Testing some gtk_sup functions..."
-  print *
+
   print '(A)', "> test_gtype_constants()"
   errors = errors + test_gtype_constants()
-  print *
+
   print '(A)', "> test_gerror()"
   errors = errors + test_gerror()
-  print *
+
   print '(A)', "> test_types_and_clear()"
   errors = errors + test_types_and_clear()
-  print *
+
   print '(A)', "> test_c_f_string_chars_ptr()"
   errors = errors + test_c_f_string_chars_ptr()
-  print *
+
   print '(A)', "> test_convert_c_string()"
   errors = errors + test_convert_c_string()
-  print *
+
   print '(A)', "> test_convert_f_string()"
   errors = errors + test_convert_f_string()
-  print *
+
   print '(A)', "> test_string_conversion_routines()"
   errors = errors + test_string_conversion_routines()
-  print *
+
   print '(A)', "> test_date_routines()"
   errors = errors + test_date_routines()
-  print *
+
   print '(A)', "> test_date_and_os()"
   errors = errors + test_date_and_os()
-  print *
+
   print '(A)', "> test_gvalue_routines()"
   errors = errors + test_gvalue_routines()
-  print *
+
   print '(A)', "> test_gvalue_more()"
   errors = errors + test_gvalue_more()
-  print *
+
   print '(A)', "> test_logical_conversions()"
   errors = errors + test_logical_conversions()
-  print *
+
   print '(A)', "> test_copy_file()"
   errors = errors + test_copy_file()
   print *
- 
-  print *
+
   if (errors == 0) then
     print '(A)', "No error"
   else
