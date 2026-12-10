@@ -41,7 +41,7 @@ module tests
     g_variant_new_int32, g_variant_new_uint16,&
     g_variant_new_uint32, g_variant_unref, g_get_os_info, g_strv_length, &
     g_variant_new_int64, g_variant_get_int64, g_variant_new_uint64, &
-    g_variant_get_uint64
+    g_variant_get_uint64, g_unichar_toupper, g_unichar_tolower
 
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
@@ -572,6 +572,40 @@ contains
   end function test_guchar_in_out
 
 
+  integer function test_gunichar_in_out()
+    integer :: errors
+    integer(c_int32_t) :: c1, c2
+    !gunichar            g_unichar_toupper      (gunichar c);
+    !gunichar            g_unichar_tolower      (gunichar c);
+    errors = 0
+    ! Round trip on ASCII lowercase letters:
+    do c1 = 97, 122   ! 'a'..'z'
+      c2 = g_unichar_tolower(g_unichar_toupper(c1))
+      if (c2 /= c1) then
+        print *, "ERROR g_unichar_toupper/tolower:", c1, c2
+        errors = errors + 1
+      end if
+    end do
+    ! Non-ASCII letters: 'é' U+00E9 -> 'É' U+00C9, Cyrillic U+0430 -> U+0410:
+    if (g_unichar_toupper(int(z'00E9', c_int32_t)) /= int(z'00C9', c_int32_t)) then
+      print *, "ERROR g_unichar_toupper (é):", g_unichar_toupper(int(z'00E9', c_int32_t))
+      errors = errors + 1
+    end if
+    if (g_unichar_toupper(int(z'0430', c_int32_t)) /= int(z'0410', c_int32_t)) then
+      errors = errors + 1
+    end if
+    ! Characters without case must be unchanged:
+    do c1 = 0, 64
+      if (g_unichar_toupper(c1) /= c1) then
+        print *, "ERROR g_unichar_toupper (no case):", c1
+        errors = errors + 1
+      end if
+    end do
+
+    test_gunichar_in_out = errors
+  end function
+
+
  integer function test_C_string_in_out()
     integer :: errors
     integer(c_int) :: length
@@ -667,6 +701,8 @@ program gtk_fortran_test
   errors = errors +  test_c_char_in_out()
   print '(A)', "test_guchar_in_out()"
   errors = errors +  test_guchar_in_out()
+  print '(A)', "test_gunichar_in_out()"
+  errors = errors + test_gunichar_in_out()
   print '(A)', "test_C_string_in_out()"
   errors = errors +  test_C_string_in_out()
   print '(A)', "test_gdouble_in_out()"
