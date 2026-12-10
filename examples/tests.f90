@@ -19,7 +19,7 @@
 ! this program; see the files LICENSE and LICENSE_EXCEPTION respectively.
 ! If not, see <http://www.gnu.org/licenses/>.
 !
-! Contributed by Vincent MAGNIN, 02-24-2011, last modified: 2025-05-18
+! Contributed by Vincent MAGNIN, 02-24-2011, last modified: 2026-12-10
 ! ****************
 ! Automated tests
 ! ****************
@@ -39,7 +39,10 @@ module tests
     g_variant_get_uint16, g_variant_get_uint32, &
     g_variant_new_boolean, g_variant_new_byte, g_variant_new_double, g_variant_new_int16,&
     g_variant_new_int32, g_variant_new_uint16,&
-    g_variant_new_uint32, g_variant_unref, g_get_os_info, g_strv_length
+    g_variant_new_uint32, g_variant_unref, g_get_os_info, g_strv_length, &
+    g_variant_new_int64, g_variant_get_int64, g_variant_new_uint64, &
+    g_variant_get_uint64
+
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
 
@@ -469,6 +472,82 @@ contains
   end function test_uint32_in_out
 
 
+  integer function test_int64_in_out()
+    integer(c_int64_t) :: a, b
+    integer :: errors
+    type(c_ptr) :: gv
+    !GVariant *          g_variant_new_int64    (gint64 value);
+    !gint64              g_variant_get_int64    (GVariant *value);
+    errors = 0
+    ! 2^48 = 281474976710656
+    do a = -huge(a), huge(a)-281474976710656_c_int64_t, +281474976710656_c_int64_t
+      gv = g_variant_new_int64(a)
+      b = g_variant_get_int64(gv)
+      if (a /= b) then
+        print *, "ERROR g_variant_get_int64:", a, b
+        errors = errors + 1
+      end if
+      call g_variant_unref(gv)
+    end do
+    ! Border case:
+    a = huge(a)
+    gv = g_variant_new_int64(a)
+    b = g_variant_get_int64(gv)
+    if (a /= b) then
+      print *, "ERROR g_variant_get_int64:", a, b
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    test_int64_in_out = errors
+  end function
+
+
+  integer function test_uint64_in_out()
+    integer :: errors
+    integer(c_int64_t) :: a, b
+    type(c_ptr) :: gv
+    !GVariant *          g_variant_new_uint64   (guint64 value);
+    !guint64             g_variant_get_uint64   (GVariant *value);
+    ! INTEGER(8) ranges from -9223372036854775808 to +9223372036854775807
+    ! uint64 ranges from 0 to 18446744073709551615.
+    ! Low half: positive values.
+    ! High half: bit patterns of negative INTEGER(8) values.
+    errors = 0
+    do a = 0, huge(a)-281474976710656_c_int64_t, +281474976710656_c_int64_t
+      gv = g_variant_new_uint64(a)
+      b = g_variant_get_uint64(gv)
+      if (a /= b) then
+        print *, "ERROR g_variant_get_uint64:", a, b
+        errors = errors + 1
+      end if
+      call g_variant_unref(gv)
+    end do
+
+    a = huge(a)
+    gv = g_variant_new_uint64(a)
+    b = g_variant_get_uint64(gv)
+    if (a /= b) then
+      print *, "ERROR g_variant_get_uint64:", a, b
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    ! High half, by bit pattern (like test_uint32_in_out):
+    do a = -huge(a), -1, +281474976710656_c_int64_t
+      gv = g_variant_new_uint64(a)
+      b = g_variant_get_uint64(gv)
+      if (a /= b) then
+        print *, "ERROR g_variant_get_uint64:", a, b
+        errors = errors + 1
+      end if
+      call g_variant_unref(gv)
+    end do
+
+    test_uint64_in_out = errors
+  end function
+
+
   integer function test_guchar_in_out()
     integer(c_int16_t) :: i, j
     integer :: errors
@@ -602,6 +681,10 @@ program gtk_fortran_test
   errors = errors +  test_int32_in_out()
   print '(A)', "test_uint32_in_out()"
   errors = errors +  test_uint32_in_out()
+  print '(A)', "test_int64_in_out()"
+  errors = errors + test_int64_in_out()
+  print '(A)', "test_uint64_in_out()"
+  errors = errors + test_uint64_in_out()
   print '(A)', "test_gboolean_in_out()"
   errors = errors +  test_gboolean_in_out()
 
