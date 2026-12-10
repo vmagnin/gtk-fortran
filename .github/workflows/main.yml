@@ -71,16 +71,15 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y flang
-          make clean
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          cmake -S . -B build_flang -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_Fortran_COMPILER=flang \
                 -DEXCLUDE_PLPLOT=true
-          cmake --build build
+          cmake --build build_flang
 
       - name: Tests (without GUI) with CMake CTest (Linux, flang)
         if: runner.os == 'Linux'
         run: |
-          ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests)$'
+          ctest --test-dir build_flang -R '^(regex|pixbuf_without_gui|tests)$'
 
       - name: Build with CMake (Windows)
         if: runner.os == 'Windows'
