@@ -41,8 +41,9 @@ module tests
     g_variant_new_int32, g_variant_new_uint16,&
     g_variant_new_uint32, g_variant_unref, g_get_os_info, g_strv_length, &
     g_variant_new_int64, g_variant_get_int64, g_variant_new_uint64, &
-    g_variant_get_uint64, g_unichar_toupper, g_unichar_tolower, &
-    g_get_home_dir, g_get_host_name
+    g_variant_get_uint64, g_variant_new_string, g_variant_get_type_string, &
+    g_unichar_toupper, g_unichar_tolower, &
+    g_get_home_dir, g_get_host_name, g_get_monotonic_time, g_get_real_time
 
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
@@ -549,6 +550,28 @@ contains
   end function
 
 
+  integer function test_gint64_functions()
+    integer(c_int64_t) :: t1, t2
+    integer :: errors
+    !gint64              g_get_monotonic_time   (void);
+    !gint64              g_get_real_time        (void);
+    errors = 0
+    t1 = g_get_monotonic_time()
+    t2 = g_get_monotonic_time()
+    if (t2 < t1) then
+      print *, "ERROR g_get_monotonic_time is not monotonic:", t1, t2
+      errors = errors + 1
+    end if
+    ! Microseconds since the Epoch (1970): must be positive and large:
+    if (g_get_real_time() < 1000000000_c_int64_t) then
+      print *, "ERROR g_get_real_time:", g_get_real_time()
+      errors = errors + 1
+    end if
+
+    test_gint64_functions = errors
+  end function
+
+
   integer function test_guchar_in_out()
     integer(c_int16_t) :: i, j
     integer :: errors
@@ -665,6 +688,81 @@ contains
   end function
 
 
+  integer function test_gvariant_type_string()
+    integer :: errors
+    type(c_ptr) :: gv
+    character(:), allocatable :: ts
+    !const gchar *       g_variant_get_type_string (GVariant *value);
+    errors = 0
+
+    gv = g_variant_new_boolean(TRUE)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "b") then
+      print *, "ERROR g_variant_get_type_string (boolean):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_byte(65_c_int8_t)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "y") then
+      print *, "ERROR g_variant_get_type_string (byte):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_int32(-12345_c_int32_t)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "i") then
+      print *, "ERROR g_variant_get_type_string (int32):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_uint32(12345_c_int32_t)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "u") then
+      print *, "ERROR g_variant_get_type_string (uint32):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_int64(-123456789_c_int64_t)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "x") then
+      print *, "ERROR g_variant_get_type_string (int64):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_uint64(123456789_c_int64_t)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "t") then
+      print *, "ERROR g_variant_get_type_string (uint64):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_double(3.14159_c_double)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "d") then
+      print *, "ERROR g_variant_get_type_string (double):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    gv = g_variant_new_string("hello"//c_null_char)
+    call c_f_string_copy_alloc(g_variant_get_type_string(gv), ts)
+    if (ts /= "s") then
+      print *, "ERROR g_variant_get_type_string (string):", ts
+      errors = errors + 1
+    end if
+    call g_variant_unref(gv)
+
+    test_gvariant_type_string = errors
+  end function
+
+
   integer function test_gboolean_in_out()
     integer(c_int) :: l1, l2, l3, l4
     integer :: errors
@@ -746,6 +844,8 @@ program gtk_fortran_test
   errors = errors +  test_C_string_in_out()
   print '(A)', "test_returned_C_strings()"
   errors = errors + test_returned_C_strings()
+  print '(A)', "test_gvariant_type_string()"
+  errors = errors + test_gvariant_type_string()
   print '(A)', "test_gdouble_in_out()"
   errors = errors +  test_gdouble_in_out()
   print '(A)', "test_gulong_in()"
@@ -762,6 +862,8 @@ program gtk_fortran_test
   errors = errors + test_int64_in_out()
   print '(A)', "test_uint64_in_out()"
   errors = errors + test_uint64_in_out()
+  print '(A)', "test_gint64_functions()"
+  errors = errors + test_gint64_functions()
   print '(A)', "test_gboolean_in_out()"
   errors = errors +  test_gboolean_in_out()
 
