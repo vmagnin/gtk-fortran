@@ -127,6 +127,175 @@ contains
   end function test_types_and_clear
 
 
+  integer function test_c_f_string_chars_ptr() result(errors)
+    character(kind=c_char), target :: c_string(32)
+    character(len=16) :: f_string
+    type(c_ptr) :: p
+
+    errors = 0
+    ! "Test 123" + NUL terminator.
+    ! A scalar string assigned to an array section of character(len=1) gives to each
+    ! element the scalar truncated to its first character. So
+    ! c_string(1:8) = "Test 123" would set c_string to "TTTTTTTT"
+    ! Use an explicit array constructor instead:
+    c_string = c_null_char
+    c_string(1:8) = [ character(kind=c_char) :: "T", "e", "s", "t", " ", "1", "2", "3" ]
+
+    call c_f_string_chars(c_string, f_string)
+    if (trim(f_string) /= "Test 123") then
+      print '(A)', "ERROR c_f_string_chars:", trim(f_string)
+      errors = errors + 1
+    end if
+
+    ! With a NULL pointer, the Fortran string must be blanked:
+    f_string = "not blank"
+    call c_f_string_ptr(c_null_ptr, f_string)
+    if (f_string /= ' ') then
+      print '(A)', "ERROR c_f_string_ptr (NULL):", f_string
+      errors = errors + 1
+    end if
+
+    ! With a real pointer:
+    p = c_loc(c_string)
+    call c_f_string_ptr(p, f_string)
+    if (trim(f_string) /= "Test 123") then
+      print '(A)', "ERROR c_f_string_ptr:", trim(f_string)
+      errors = errors + 1
+    end if
+  end function test_c_f_string_chars_ptr
+
+
+  integer function test_convert_c_string() result(errors)
+    character(kind=c_char), target :: c_scalar(32)
+    character(kind=c_char), target :: c_multi(64)
+    character(len=16) :: f_scalar
+    character(len=16), allocatable :: f_lines(:)
+    integer(c_int) :: status_c
+    integer :: status_f
+    type(c_ptr) :: p
+
+    errors = 0
+    c_scalar = c_null_char
+    ! Do not write c_scalar(1:3) = "abc": each element would receive 'a'
+    ! (scalar broadcast, see the warning in test_c_f_string_chars_ptr):
+    c_scalar(1:3) = [ character(kind=c_char) :: "a", "b", "c" ]
+
+    ! Scalar version, with a char array:
+    call convert_c_string(c_scalar, f_scalar, status_c)
+    if ((status_c /= 0_c_int) .or. (trim(f_scalar) /= "abc")) then
+      print '(A)', "ERROR convert_c_string (scalar):", trim(f_scalar), status_c
+      errors = errors + 1
+    end if
+
+    ! Truncation must set status = -1:
+    call convert_c_string(c_scalar, f_scalar(1:2), status_c)
+    if (status_c /= -1_c_int) then
+      print '(A)', "ERROR convert_c_string (truncated), status:", status_c
+      errors = errors + 1
+    end if
+
+    ! Multi-line version (LF-separated):
+    ! (scalar strings can not be assigned to array sections, see in test_c_f_string_chars_ptr)
+    c_multi = c_null_char
+    c_multi(1:28) = [ character(kind=c_char) :: &
+         & "l", "i", "n", "e", " ", "o", "n", "e", c_new_line, &
+         & "l", "i", "n", "e", " ", "t", "w", "o", c_new_line, &
+         & "l", "i", "n", "e", " ", "t", "h", "r", "e", "e" ]
+
+    call convert_c_string(c_multi, f_lines, status_f)
+    if (size(f_lines) /= 3) then
+      print '(A,I0)', "ERROR convert_c_string (array) size:", size(f_lines)
+      errors = errors + 1
+    else if ((trim(f_lines(1)) /= "line one") .or. &
+           & (trim(f_lines(2)) /= "line two") .or. &
+           & (trim(f_lines(3)) /= "line three")) then
+      print '(A)', "ERROR convert_c_string (array) content"
+      errors = errors + 1
+    end if
+
+    ! Same through a c_ptr:
+    p = c_loc(c_multi)
+    deallocate(f_lines)
+    call convert_c_string(p, f_lines, status_f)
+    if ((status_f /= 0) .or. (size(f_lines) /= 3) .or. (trim(f_lines(3)) /= "line three")) then
+      print '(A)', "ERROR convert_c_string (array_cptr)"
+      errors = errors + 1
+    end if
+  end function test_convert_c_string
+
+
+  integer function test_convert_f_string() result(errors)
+    character(kind=c_char), allocatable :: c_scalar(:), c_multi(:), c_cols(:,:)
+    integer(c_int) :: length
+    integer(c_int), allocatable :: lengths(:)
+    character(len=16) :: f_scalar
+    character(len=16), dimension(3) :: f_array
+    character(len=16), allocatable :: f_lines(:)
+
+    errors = 0
+    ! Scalar Fortran string -> null-terminated C string:
+    call convert_f_string("Hello", c_scalar, length)
+    if (length /= 6_c_int) then
+      print '(A,I0)', "ERROR convert_f_string (scalar) length:", length
+      errors = errors + 1
+    end if
+    if (c_scalar(6) /= c_null_char) then
+      print '(A)', "ERROR convert_f_string (scalar): missing NUL"
+      errors = errors + 1
+    end if
+
+    ! Round trip with convert_c_string (while c_scalar still contains "Hello"):
+    call convert_c_string(c_scalar, f_scalar)
+    if (trim(f_scalar) /= "Hello") then
+      print '(A)', "ERROR convert_f_string round trip:", trim(f_scalar)
+      errors = errors + 1
+    end if
+
+    ! Empty string must give a single NUL character:
+    call convert_f_string("", c_scalar, length)
+    if ((length /= 1_c_int) .or. (c_scalar(1) /= c_null_char)) then
+      print '(A)', "ERROR convert_f_string (empty)"
+      errors = errors + 1
+    end if
+
+    ! Fortran string array -> LF-separated C string:
+    ! (the type spec makes the array constructor valid in Fortran 95 mode
+    ! too, where all the elements must have the same character length)
+    f_array = [ character(len=16) :: "one", "two", "three" ]
+    call convert_f_string(f_array, c_multi, length)
+    if (length /= 14_c_int) then
+      ! 3 + LF + 3 + LF + 5 + NUL:
+      print '(A,I0)', "ERROR convert_f_string (array) length:", length
+      errors = errors + 1
+    end if
+    if ((c_multi(4) /= c_new_line) .or. (c_multi(8) /= c_new_line) .or. &
+       & (c_multi(14) /= c_null_char)) then
+      print '(A)', "ERROR convert_f_string (array): wrong separators"
+      errors = errors + 1
+    end if
+
+    ! Round trip (f_lines is not allocated yet: convert_c_string
+    ! will allocate it itself):
+    call convert_c_string(c_multi, f_lines)
+    if ((size(f_lines) /= 3) .or. (trim(f_lines(2)) /= "two")) then
+      print '(A)', "ERROR convert_f_string (array) round trip"
+      errors = errors + 1
+    end if
+
+    ! Fortran string array -> 2-D array of null-terminated C strings:
+    call convert_f_string(f_array, c_cols, lengths)
+    if ((size(lengths) /= 3) .or. any(lengths /= [3_c_int, 3_c_int, 5_c_int])) then
+      print '(A)', "ERROR convert_f_string (2-D) lengths"
+      errors = errors + 1
+    end if
+    if ((c_cols(4,1) /= c_null_char) .or. (c_cols(4,2) /= c_null_char) .or. &
+       & (c_cols(6,3) /= c_null_char)) then
+      print '(A)', "ERROR convert_f_string (2-D): missing NUL"
+      errors = errors + 1
+    end if
+  end function test_convert_f_string
+
+
   integer function test_string_conversion_routines() result(errors)
     type(c_ptr) :: str_ptr, widget_ptr
     integer :: status
@@ -267,6 +436,15 @@ program tests_gtk_sup
   print *
   print '(A)', "> test_types_and_clear()"
   errors = errors + test_types_and_clear()
+  print *
+  print '(A)', "> test_c_f_string_chars_ptr()"
+  errors = errors + test_c_f_string_chars_ptr()
+  print *
+  print '(A)', "> test_convert_c_string()"
+  errors = errors + test_convert_c_string()
+  print *
+  print '(A)', "> test_convert_f_string()"
+  errors = errors + test_convert_f_string()
   print *
   print '(A)', "> test_string_conversion_routines()"
   errors = errors + test_string_conversion_routines()
