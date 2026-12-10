@@ -65,7 +65,7 @@ jobs:
       - name: Tests (without GUI) with CMake CTest (Linux, macOS)
         if: runner.os != 'Windows'
         run: |
-          ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests)$'
+          ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests|tests_gtk_sup)$'
 
       - name: Build with CMake (Linux, flang)
         if: runner.os == 'Linux'
@@ -79,7 +79,7 @@ jobs:
       - name: Tests (without GUI) with CMake CTest (Linux, flang)
         if: runner.os == 'Linux'
         run: |
-          ctest --test-dir build_flang -R '^(regex|pixbuf_without_gui|tests)$'
+          ctest --test-dir build_flang -R '^(regex|pixbuf_without_gui|tests|tests_gtk_sup)$'
 
       - name: Build with CMake (Windows)
         if: runner.os == 'Windows'
@@ -91,7 +91,7 @@ jobs:
       - name: Tests (without GUI) with CMake CTest (Windows)
         if: runner.os == 'Windows'
         run: |
-          ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests)$'
+          ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests|tests_gtk_sup)$'
         shell: msys2 {0}
 
       - name: Install fpm (Fortran Package Manager)
@@ -118,7 +118,6 @@ jobs:
       - name: fpm build + test (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y xvfb
           fpm build --features demos
           fpm build --tests
-          xvfb-run -a fpm test
+          fpm test
