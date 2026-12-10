@@ -1,6 +1,26 @@
 # Changelog
 All notable changes to the gtk-fortran project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+
+## [gtk-fortran dev]
+
+### Added
+- fpm can now build examples (except PLplot examples).
+- fpm can now build `src/gtk-fortran.f90` and install it as `gtk-4-fortran` command.
+- fpm can now install the gtk-4-fortran library.
+- `.github/workflows/main.yml`:
+    - added four textual test programs in the CI workflow.
+    - Added flang build and tests under Linux.
+- `examples/tests.f90`: added `test_C_string_allocation()`, `test_gdouble_string()`, `test_C_string_array()`, `test_gulong_functions()`, `test_gboolean_and_strings()`, `test_gvariant_type_string()`, `test_gint64_functions()`, `test_returned_C_strings()`, `test_gunichar_in_out()`, `test_int64_in_out()`  and `test_uint64_in_out()`. With the assistance of Mistral AI.
+- `examples/tests_gtk_sup.f90`: added `test_gerror()`, `test_date_and_os()`, `test_gvalue_more()`, `test_logical_conversions()`, `test_copy_file()`, `test_c_f_string_chars_ptr()`, `test_convert_c_string()`, `test_convert_f_string()`, `test_types_and_clear()` and `test_gtype_constants()`. With the assistance of Mistral AI.
+
+### Changed
+- `examples/tests_gtk_sup.f90`: do not use anymore `gtk_init()` and can be used as a fully textual test program.
+
+### Fixed
+- `src/CMakeLists.txt`: a Ninja problem in MinGW64/MSYS2 should now be fixed [issue #292](https://github.com/vmagnin/gtk-fortran/issues/292).
+
+
 ## [gtk-fortran 4.9.1] 2026-11-25
 
 ### Added
@@ -9,14 +29,14 @@ All notable changes to the gtk-fortran project are documented in this file. The 
 - `examples/bazaar.f90`: added a beep on button 2 with `gdk_display_beep()`.
 
 ### Changed
-- Replaced a deprecated function: gtk_widget_get_allocation().
+- Replaced a deprecated function: `gtk_widget_get_allocation()`.
 
 ### Fixed
 - `sketcher/gtkf-sketcher.f90`: fixed [issue #207](https://github.com/vmagnin/gtk-fortran/issues/207), the tool is now fully ported to GTK 4. The signals are detected by a small XML parser generated with Mistral AI. The [GtkBuilder tutorial](https://github.com/vmagnin/gtk-fortran/wiki/Tutorial-4) has been updated.
 - [PR #302](https://github.com/vmagnin/gtk-fortran/pull/302): fix Windows ifx build flags (by @jeremynesbitt).
 - `src/gtk-draw-hl.f90`: fixed [issue #273](https://github.com/vmagnin/gtk-fortran/issues/273) concerning `hl_cairo_viewer.f90`. With help from Mistral AI.
 - `plplot/hl_plplot17e.f90` and `plplot/hl_plplot17e_gto.f90`: fixes [issue #215](https://github.com/vmagnin/gtk-fortran/issues/215) (crash). With help from Mistral AI.
-- `cmake/DefaultFlags.cmake`: removed -march=native for Apple machines. Fixes the build problem on Apple Silicon: https://github.com/vmagnin/gtk-fortran/discussions/297#discussioncomment-17198916
+- `cmake/DefaultFlags.cmake`: removed `-march=native` for Apple machines. Fixes the build problem on Apple Silicon: https://github.com/vmagnin/gtk-fortran/discussions/297#discussioncomment-17198916
 
 
 ## [gtk-fortran 4.9.0] 2025-11-20
