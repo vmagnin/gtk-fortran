@@ -28,11 +28,12 @@
 module tests_gtk_sup_module
   use gtk_sup
   use, intrinsic :: iso_c_binding
-  use gtk, only: TRUE, FALSE, gtk_init, gtk_label_new, gtk_label_get_text
+  use gtk, only: TRUE, FALSE
   use g, only: g_value_init, g_value_unset, g_value_set_int, g_value_get_int, &
              & g_value_set_double, g_value_get_double, g_value_get_pointer, &
              & g_value_set_pointer, g_value_copy, g_value_set_int64, &
-             & g_value_get_int64, g_value_set_string, g_value_get_string
+             & g_value_get_int64, g_value_set_string, g_value_get_string, &
+             & g_strdup
 
   implicit none
 
@@ -332,7 +333,7 @@ contains
 
 
   integer function test_string_conversion_routines() result(errors)
-    type(c_ptr) :: str_ptr, widget_ptr
+    type(c_ptr) :: str_ptr
     integer :: status
     character(len=128) :: fortran_string
     character(len=2)   :: short_fortran_string
@@ -340,8 +341,7 @@ contains
 
     errors = 0
 
-    widget_ptr = gtk_label_new("A label string"//c_null_char)
-    str_ptr = gtk_label_get_text(widget_ptr)
+    str_ptr = g_strdup("A label string"//c_null_char)
 
     ! ------------------------------------------------
     print '(A)', ">> c_f_string_copy()"
@@ -599,8 +599,6 @@ program tests_gtk_sup
 
   implicit none
   integer :: errors = 0
-
-  call gtk_init()
 
   print '(A)', "Testing some gtk_sup functions..."
 
