@@ -20,7 +20,7 @@
 ! If not, see <http://www.gnu.org/licenses/>.
 !
 !==============================================================================
-! Contributed by Vincent MAGNIN, 2022-05-06, last modified: 2026-12-02
+! Contributed by Vincent MAGNIN, 2022-05-06, last modified: 2026-12-10
 !
 ! This program is testing functions of the gtk_sup module.
 !==============================================================================
@@ -36,6 +36,55 @@ module tests_gtk_sup_module
   implicit none
 
 contains
+
+  integer function test_gtype_constants() result(errors)
+    errors = 0
+    if (G_TYPE_INVALID /= 0_type_kind) then
+      print '(A)', "ERROR G_TYPE_INVALID"
+      errors = errors + 1
+    end if
+    if (G_TYPE_NONE /= 4_type_kind) then
+      print '(A)', "ERROR G_TYPE_NONE"
+      errors = errors + 1
+    end if
+    if (G_TYPE_CHAR /= 12_type_kind) then
+      print '(A)', "ERROR G_TYPE_CHAR"
+      errors = errors + 1
+    end if
+    if (G_TYPE_BOOLEAN /= 20_type_kind) then
+      print '(A)', "ERROR G_TYPE_BOOLEAN"
+      errors = errors + 1
+    end if
+    if (G_TYPE_INT /= 24_type_kind) then
+      print '(A)', "ERROR G_TYPE_INT"
+      errors = errors + 1
+    end if
+    if (G_TYPE_INT64 /= 40_type_kind) then
+      print '(A)', "ERROR G_TYPE_INT64"
+      errors = errors + 1
+    end if
+    if (G_TYPE_DOUBLE /= 60_type_kind) then
+      print '(A)', "ERROR G_TYPE_DOUBLE"
+      errors = errors + 1
+    end if
+    if (G_TYPE_STRING /= 64_type_kind) then
+      print '(A)', "ERROR G_TYPE_STRING"
+      errors = errors + 1
+    end if
+    if (G_TYPE_POINTER /= 68_type_kind) then
+      print '(A)', "ERROR G_TYPE_POINTER"
+      errors = errors + 1
+    end if
+    if (G_TYPE_OBJECT /= 80_type_kind) then
+      print '(A)', "ERROR G_TYPE_OBJECT"
+      errors = errors + 1
+    end if
+    if (G_TYPE_VARIANT /= 84_type_kind) then
+      print '(A)', "ERROR G_TYPE_VARIANT"
+      errors = errors + 1
+    end if
+  end function test_gtype_constants
+
 
   integer function test_string_conversion_routines() result(errors)
     type(c_ptr) :: str_ptr, widget_ptr
@@ -171,6 +220,9 @@ program tests_gtk_sup
   call gtk_init()
 
   print '(A)', "Testing some gtk_sup functions..."
+  print *
+  print '(A)', "> test_gtype_constants()"
+  errors = errors + test_gtype_constants()
   print *
   print '(A)', "> test_string_conversion_routines()"
   errors = errors + test_string_conversion_routines()
