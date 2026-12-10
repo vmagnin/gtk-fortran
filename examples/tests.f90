@@ -41,7 +41,8 @@ module tests
     g_variant_new_int32, g_variant_new_uint16,&
     g_variant_new_uint32, g_variant_unref, g_get_os_info, g_strv_length, &
     g_variant_new_int64, g_variant_get_int64, g_variant_new_uint64, &
-    g_variant_get_uint64, g_unichar_toupper, g_unichar_tolower
+    g_variant_get_uint64, g_unichar_toupper, g_unichar_tolower, &
+    g_get_home_dir, g_get_host_name
 
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
@@ -626,6 +627,44 @@ contains
   end function test_C_string_in_out
 
 
+  integer function test_returned_C_strings()
+    integer :: errors
+    type(c_ptr) :: ret
+    character(:), allocatable :: str
+    !const gchar *       g_get_home_dir         (void);
+    !const gchar *       g_get_host_name        (void);
+    errors = 0
+
+    ret = g_get_home_dir()
+    if (.not. c_associated(ret)) then
+      print *, "ERROR g_get_home_dir returned NULL"
+      errors = errors + 1
+    else
+      call c_f_string_copy_alloc(ret, str)
+      print *, "g_get_home_dir: ", str
+      if (len_trim(str) == 0) then
+        print *, "ERROR g_get_home_dir: empty string"
+        errors = errors + 1
+      end if
+    end if
+
+    ret = g_get_host_name()
+    if (.not. c_associated(ret)) then
+      print *, "ERROR g_get_host_name returned NULL"
+      errors = errors + 1
+    else
+      call c_f_string_copy_alloc(ret, str)
+      print *, "g_get_host_name: ", str
+      if (len_trim(str) == 0) then
+        print *, "ERROR g_get_host_name: empty string"
+        errors = errors + 1
+      end if
+    end if
+
+    test_returned_C_strings = errors
+  end function
+
+
   integer function test_gboolean_in_out()
     integer(c_int) :: l1, l2, l3, l4
     integer :: errors
@@ -705,6 +744,8 @@ program gtk_fortran_test
   errors = errors + test_gunichar_in_out()
   print '(A)', "test_C_string_in_out()"
   errors = errors +  test_C_string_in_out()
+  print '(A)', "test_returned_C_strings()"
+  errors = errors + test_returned_C_strings()
   print '(A)', "test_gdouble_in_out()"
   errors = errors +  test_gdouble_in_out()
   print '(A)', "test_gulong_in()"
