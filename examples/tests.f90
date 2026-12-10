@@ -44,7 +44,8 @@ module tests
     g_variant_get_uint64, g_variant_new_string, g_variant_get_type_string, &
     g_unichar_toupper, g_unichar_tolower, &
     g_get_home_dir, g_get_host_name, g_get_monotonic_time, g_get_real_time, &
-    g_path_is_absolute, g_strcmp0, g_bit_nth_lsf, g_ascii_dtostr
+    g_path_is_absolute, g_strcmp0, g_bit_nth_lsf, g_ascii_dtostr, &
+    g_ascii_strdown, g_free
 
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
@@ -834,6 +835,29 @@ contains
   end function
 
 
+  integer function test_C_string_allocation()
+    integer :: errors
+    type(c_ptr) :: ret
+    character(:), allocatable :: str
+    !gchar *             g_ascii_strdown        (const gchar *str, gssize len);
+    errors = 0
+    ret = g_ascii_strdown("AbC-123"//c_null_char, -1_c_int64_t)
+    if (.not. c_associated(ret)) then
+      print *, "ERROR g_ascii_strdown returned NULL"
+      errors = errors + 1
+    else
+      call c_f_string_copy_alloc(ret, str)
+      if (str /= "abc-123") then
+        print *, "ERROR g_ascii_strdown:", str
+        errors = errors + 1
+      end if
+      call g_free(ret)
+    end if
+
+    test_C_string_allocation = errors
+  end function
+
+
   integer function test_gdouble_string()
     integer :: errors, i, j
     real(c_double) :: d, d2
@@ -986,6 +1010,8 @@ program gtk_fortran_test
   errors = errors + test_gvariant_type_string()
   print '(A)', "test_C_string_array()"
   errors = errors + test_C_string_array()
+  print '(A)', "test_C_string_allocation()"
+  errors = errors + test_C_string_allocation()
   print '(A)', "test_gdouble_string()"
   errors = errors + test_gdouble_string()
   print '(A)', "test_gdouble_in_out()"
