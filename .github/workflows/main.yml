@@ -68,6 +68,7 @@ jobs:
           ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests)$'
 
       - name: Build with CMake (Linux, flang)
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y flang
           make clean
@@ -77,6 +78,7 @@ jobs:
           cmake --build build
 
       - name: Tests (without GUI) with CMake CTest (Linux, flang)
+        if: runner.os == 'Linux'
         run: |
           ctest --test-dir build -R '^(regex|pixbuf_without_gui|tests)$'
 
