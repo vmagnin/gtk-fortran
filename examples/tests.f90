@@ -43,7 +43,8 @@ module tests
     g_variant_new_int64, g_variant_get_int64, g_variant_new_uint64, &
     g_variant_get_uint64, g_variant_new_string, g_variant_get_type_string, &
     g_unichar_toupper, g_unichar_tolower, &
-    g_get_home_dir, g_get_host_name, g_get_monotonic_time, g_get_real_time
+    g_get_home_dir, g_get_host_name, g_get_monotonic_time, g_get_real_time, &
+    g_path_is_absolute, g_strcmp0, g_bit_nth_lsf
 
   use, intrinsic :: iso_fortran_env, only: compiler_version
   use, intrinsic :: iso_c_binding
@@ -275,6 +276,53 @@ contains
 
     test_gulong_in = errors
   end function test_gulong_in
+
+
+  integer function test_gulong_functions()
+    integer :: errors, i
+    integer(c_int) :: r
+    integer(c_int32_t) :: ri
+    integer(c_int64_t) :: v
+    real(c_double) :: d
+    !gint                g_bit_nth_lsf          (gulong mask, gint nth_bit);
+    errors = 0
+    if (g_bit_nth_lsf(0_c_long, -1_c_int) /= -1) then
+      print *, "ERROR g_bit_nth_lsf (0)"
+      errors = errors + 1
+    end if
+    if (g_bit_nth_lsf(2_c_long**10, -1_c_int) /= 10) then
+      print *, "ERROR g_bit_nth_lsf (2**10)"
+      errors = errors + 1
+    end if
+    ! Two bits set: lowest first.
+    r = g_bit_nth_lsf(2_c_long**20 + 2_c_long**3, -1_c_int)
+    if (r /= 3) then
+      print *, "ERROR g_bit_nth_lsf (two bits):", r
+      errors = errors + 1
+    end if
+
+    ! guint32 g_random_int (void)
+    ! returns a guint32, mapped by gtk-fortran to integer(c_int32_t).
+    ! When the high bit is set, the Fortran scalar is
+    ! negative, so we widen the value to 64 bits and convert it to the
+    ! unsigned value before testing that it fits in [0, 2**32-1]:
+    do i = 1, 100
+      ri = g_random_int()
+      v = ri
+      if (v < 0_c_int64_t) v = v + 65536_c_int64_t * 65536_c_int64_t   ! + 2**32
+      if ((v < 0_c_int64_t) .or. (v > 4294967295_c_int64_t)) then
+        print *, "ERROR g_random_int:", ri, v
+        errors = errors + 1
+      end if
+    end do
+    d = g_random_double()
+    if ((d < 0.0_c_double) .or. (d >= 1.0_c_double)) then
+      print *, "ERROR g_random_double:", d
+      errors = errors + 1
+    end if
+
+    test_gulong_functions = errors
+  end function
 
 
   integer function test_uint16_in_out()
@@ -763,6 +811,29 @@ contains
   end function
 
 
+  integer function test_C_string_array()
+    integer :: errors, n
+    character(kind=c_char), target :: s1*2, s2*3, s3*4
+    type(c_ptr), target :: strv(4)
+    !guint               g_strv_length          (gchar **str_array);
+    errors = 0
+    s1 = "a"//c_null_char
+    s2 = "bb"//c_null_char
+    s3 = "ccc"//c_null_char
+    strv(1) = c_loc(s1)
+    strv(2) = c_loc(s2)
+    strv(3) = c_loc(s3)
+    strv(4) = c_null_ptr
+    n = g_strv_length(strv)
+    if (n /= 3) then
+      print *, "ERROR g_strv_length (3 strings):", n
+      errors = errors + 1
+    end if
+
+    test_C_string_array = errors
+  end function
+
+
   integer function test_gboolean_in_out()
     integer(c_int) :: l1, l2, l3, l4
     integer :: errors
@@ -808,6 +879,39 @@ contains
     test_gboolean_in_out = errors
   end function test_gboolean_in_out
 
+
+  integer function test_gboolean_and_strings()
+    integer(c_int) :: r
+    integer :: errors
+    !gboolean            g_path_is_absolute     (const gchar *file_name);
+    !gint                g_strcmp0              (const char *str1, const char *str2);
+    errors = 0
+    if (g_path_is_absolute("/usr/bin"//c_null_char) /= TRUE) then
+      print *, "ERROR g_path_is_absolute(/usr/bin)"
+      errors = errors + 1
+    end if
+    if (g_path_is_absolute("usr/bin"//c_null_char) /= FALSE) then
+      print *, "ERROR g_path_is_absolute(usr/bin)"
+      errors = errors + 1
+    end if
+
+    r = g_strcmp0("abc"//c_null_char, "abc"//c_null_char)
+    if (r /= 0) then
+      print *, "ERROR g_strcmp0 (equal):", r
+      errors = errors + 1
+    end if
+    if (g_strcmp0("abc"//c_null_char, "abd"//c_null_char) >= 0) then
+      print *, "ERROR g_strcmp0 (less)"
+      errors = errors + 1
+    end if
+    if (g_strcmp0("b"//c_null_char, "a"//c_null_char) <= 0) then
+      print *, "ERROR g_strcmp0 (greater)"
+      errors = errors + 1
+    end if
+
+    test_gboolean_and_strings = errors
+  end function
+
 end module tests
 
 
@@ -846,10 +950,14 @@ program gtk_fortran_test
   errors = errors + test_returned_C_strings()
   print '(A)', "test_gvariant_type_string()"
   errors = errors + test_gvariant_type_string()
+  print '(A)', "test_C_string_array()"
+  errors = errors + test_C_string_array()
   print '(A)', "test_gdouble_in_out()"
   errors = errors +  test_gdouble_in_out()
   print '(A)', "test_gulong_in()"
   errors = errors +  test_gulong_in()
+  print '(A)', "test_gulong_functions()"
+  errors = errors + test_gulong_functions()
   print '(A)', "test_int16_in_out()"
   errors = errors +  test_int16_in_out()
   print '(A)', "test_uint16_in_out()"
@@ -866,6 +974,8 @@ program gtk_fortran_test
   errors = errors + test_gint64_functions()
   print '(A)', "test_gboolean_in_out()"
   errors = errors +  test_gboolean_in_out()
+  print '(A)', "test_gboolean_and_strings()"
+  errors = errors + test_gboolean_and_strings()
 
   print *
   print '(I3, A)', errors, " errors"
