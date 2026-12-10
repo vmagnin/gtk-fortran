@@ -86,6 +86,47 @@ contains
   end function test_gtype_constants
 
 
+  integer function test_types_and_clear() result(errors)
+    type(gtktreeiter), target :: iter
+    type(gvalue) :: val
+
+    errors = 0
+    ! The gvalue spacemaker must be at least as large as a real GValue
+    ! (24 bytes on 64 bits, 20 bytes used on 32 bits):
+    if (c_sizeof(val) < 20_c_size_t) then
+      print '(A)', "ERROR sizeof(gvalue) < 20 bytes"
+      errors = errors + 1
+    end if
+
+    ! Default values of gtktreeiter:
+    if (iter%intv /= 0) then
+      print '(A)', "ERROR gtktreeiter%intv default"
+      errors = errors + 1
+    end if
+    if (c_associated(iter%p0) .or. c_associated(iter%p1) .or. c_associated(iter%p2)) then
+      print '(A)', "ERROR gtktreeiter pointers default"
+      errors = errors + 1
+    end if
+
+    ! clear_gtktreeiter must reset everything:
+    iter%intv = 3
+    iter%p0 = c_loc(iter)
+    call clear_gtktreeiter(iter)
+    if ((iter%intv /= 0) .or. c_associated(iter%p0)) then
+      print '(A)', "ERROR clear_gtktreeiter"
+      errors = errors + 1
+    end if
+
+    ! clear_gvalue must zero the storage:
+    val%i64 = [-1_c_int64_t, -2_c_int64_t, -3_c_int64_t]
+    call clear_gvalue(val)
+    if (any(val%i64 /= 0_c_int64_t)) then
+      print '(A)', "ERROR clear_gvalue"
+      errors = errors + 1
+    end if
+  end function test_types_and_clear
+
+
   integer function test_string_conversion_routines() result(errors)
     type(c_ptr) :: str_ptr, widget_ptr
     integer :: status
@@ -223,6 +264,9 @@ program tests_gtk_sup
   print *
   print '(A)', "> test_gtype_constants()"
   errors = errors + test_gtype_constants()
+  print *
+  print '(A)', "> test_types_and_clear()"
+  errors = errors + test_types_and_clear()
   print *
   print '(A)', "> test_string_conversion_routines()"
   errors = errors + test_string_conversion_routines()
