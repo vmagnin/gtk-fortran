@@ -21,7 +21,7 @@
 !
 !==============================================================================
 ! Contributed by Vincent MAGNIN, 2022-05-06
-! last modified: 2026-12-10
+! last modified: 2026-12-11
 ! This program is testing functions of the gtk_sup module.
 !==============================================================================
 
@@ -591,6 +591,26 @@ contains
     open(newunit=unit, file=source, status="old", action="read")
     close(unit, status="delete")
   end function test_copy_file
+
+
+  subroutine run_test(name, test, errors)
+    character(len=*), intent(in) :: name
+    interface
+      integer function test()
+      end function
+    end interface
+    integer, intent(inout) :: errors
+    integer :: e
+
+    e = test()
+
+    if (e == 0) then
+      print '(2A)', "OK   ", name//"()"
+    else
+      print '(I0,2A)', e, " error(s) in ", name//"()"
+      errors = errors + e
+    end if
+  end subroutine
 end module tests_gtk_sup_module
 
 
@@ -600,52 +620,27 @@ program tests_gtk_sup
   implicit none
   integer :: errors = 0
 
-  print '(A)', "Testing some gtk_sup functions..."
+  print '(A)', "Testing gtk_sup functions:"
 
-  print '(A)', "> test_gtype_constants()"
-  errors = errors + test_gtype_constants()
+  call run_test("test_gtype_constants",            test_gtype_constants,            errors)
+  call run_test("test_gerror",                     test_gerror,                     errors)
+  call run_test("test_types_and_clear",            test_types_and_clear,            errors)
+  call run_test("test_c_f_string_chars_ptr",       test_c_f_string_chars_ptr,       errors)
+  call run_test("test_convert_c_string",           test_convert_c_string,           errors)
+  call run_test("test_convert_f_string",           test_convert_f_string,           errors)
+  call run_test("test_string_conversion_routines", test_string_conversion_routines, errors)
+  call run_test("test_date_routines",              test_date_routines,              errors)
+  call run_test("test_date_and_os",                test_date_and_os,                errors)
+  call run_test("test_gvalue_routines",            test_gvalue_routines,            errors)
+  call run_test("test_gvalue_more",                test_gvalue_more,                errors)
+  call run_test("test_logical_conversions",        test_logical_conversions,        errors)
+  call run_test("test_copy_file",                  test_copy_file,                  errors)
 
-  print '(A)', "> test_gerror()"
-  errors = errors + test_gerror()
-
-  print '(A)', "> test_types_and_clear()"
-  errors = errors + test_types_and_clear()
-
-  print '(A)', "> test_c_f_string_chars_ptr()"
-  errors = errors + test_c_f_string_chars_ptr()
-
-  print '(A)', "> test_convert_c_string()"
-  errors = errors + test_convert_c_string()
-
-  print '(A)', "> test_convert_f_string()"
-  errors = errors + test_convert_f_string()
-
-  print '(A)', "> test_string_conversion_routines()"
-  errors = errors + test_string_conversion_routines()
-
-  print '(A)', "> test_date_routines()"
-  errors = errors + test_date_routines()
-
-  print '(A)', "> test_date_and_os()"
-  errors = errors + test_date_and_os()
-
-  print '(A)', "> test_gvalue_routines()"
-  errors = errors + test_gvalue_routines()
-
-  print '(A)', "> test_gvalue_more()"
-  errors = errors + test_gvalue_more()
-
-  print '(A)', "> test_logical_conversions()"
-  errors = errors + test_logical_conversions()
-
-  print '(A)', "> test_copy_file()"
-  errors = errors + test_copy_file()
   print *
-
   if (errors == 0) then
     print '(A)', "No error"
   else
-    print *, errors, "errors"
-    print '(A)', "See the 'tests_errors.txt' file"
+    print '(I0, A)', errors, " errors"
+    error stop 1
   end if
 end program tests_gtk_sup
