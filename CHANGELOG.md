@@ -5,9 +5,9 @@ All notable changes to the gtk-fortran project are documented in this file. The 
 ## [gtk-fortran dev]
 
 ### Added
-- fpm can now build examples (except PLplot examples).
+- fpm>=0.13 can now build examples (except PLplot examples).
 - fpm can now build `src/gtk-fortran.f90` and install it as `gtk-4-fortran` command.
-- fpm can now install the gtk-4-fortran library.
+- fpm can now install the gtk-4-fortran library both as a static and dynamic library.
 - `.github/workflows/main.yml`:
     - added four textual test programs in the CI workflow.
     - Added flang build and tests under Linux.
