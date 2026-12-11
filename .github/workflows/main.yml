@@ -66,7 +66,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           ctest --test-dir build --verbose -R '^(regex|pixbuf_without_gui|tests|tests_gtk_sup)$'
-          continue-on-error: true
+        continue-on-error: true
         # macOS: gfortran 16.2.0 => a test in tests.f90 fails (2026-12-11)
 
       - name: Build with CMake (Linux, flang)
