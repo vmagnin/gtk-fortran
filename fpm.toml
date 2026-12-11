@@ -57,6 +57,7 @@ source-form = "free"
 [features]
 pic.gfortran.flags = "-fPIC"
 
+demos.gfortran.flags = "-fPIC"
 demos.example = [
   # bazaar will work, but its file demo_sound.ogg won't be available:
   { name = "bazaar", source-dir = "examples", main = "bazaar.f90" },
