@@ -22,7 +22,7 @@
 !------------------------------------------------------------------------------
 ! Contributed by James Tappin, Ian Harvey (IanH0073)
 ! Last modifications: vmagnin+IanH0073 2019-02-21, vmagnin 2020-06-08 (GTK 4),
-!   jtappin 2023-09-22, florianober 2025-03-27, vmagnin 2025-05-25
+!   jtappin 2023-09-22, florianober 2025-03-27, vmagnin 2026-12-11
 !------------------------------------------------------------------------------
 !*
 ! Supplementary material
@@ -766,23 +766,53 @@ contains
             // zone(1:3) // ':' // zone(4:5)
   end function fmt_date
 
-  ! A function to copy a text file
+  ! A modern Fortran function to copy a file
   ! Used especially in sketcher/gtkf-sketcher.f90
-  subroutine copy_file(source, destination)
-    character(*), intent(in) :: source
-    character(*), intent(in) :: destination
-    character(len=256, kind=c_char) :: line
-    integer :: status_read, input, output
+    subroutine copy_file(source, destination)
+        use iso_fortran_env, only: int8
 
-    open(newunit=output, file=destination, action='write')
-    open(newunit=input,  file=source, action='read')
-    do
-      read(input, '(A)', iostat=status_read) line
-      if ( status_read /= 0 ) exit
-      write(output, '(A)') line(1:len_trim(line))
-    enddo
-    close(input)
-    close(output)
-  end subroutine copy_file
+        implicit none
+        character(*), intent(in) :: source
+        character(*), intent(in) :: destination
 
+        integer :: input, output
+        integer :: ios
+        integer :: file_size
+        integer(int8), allocatable :: buffer(:)
+
+        ! Open source file
+        open(newunit=input, file=source, access='stream', form='unformatted', &
+             status='old', action='read', iostat=ios)
+        if (ios /= 0) return
+
+        ! Get file size in bytes
+        inquire(unit=input, size=file_size, iostat=ios)
+        if (ios /= 0) then
+            close(input)
+            return
+        endif
+
+        ! Open destination file
+        open(newunit=output, file=destination, access='stream', form='unformatted', &
+             status='replace', action='write', iostat=ios)
+        if (ios /= 0) then
+            close(input)
+            return
+        endif
+
+        ! Copy file contents
+        if (file_size > 0) then
+            allocate(buffer(file_size))
+
+            read(input, iostat=ios) buffer
+            if (ios == 0) then
+                write(output, iostat=ios) buffer
+            endif
+
+            deallocate(buffer)
+        endif
+
+        close(input)
+        close(output)
+    end subroutine copy_file
 end module gtk_sup

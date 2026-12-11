@@ -16,6 +16,7 @@ All notable changes to the gtk-fortran project are documented in this file. The 
 
 ### Changed
 - `examples/tests_gtk_sup.f90`: do not use anymore `gtk_init()` and can be used as a fully textual test program.
+- `src/gtk_sup.f90`: a modernized version of `copy_file(source, destination)` using streams.
 
 ### Fixed
 - `src/CMakeLists.txt`: a Ninja problem in MinGW64/MSYS2 should now be fixed [issue #292](https://github.com/vmagnin/gtk-fortran/issues/292).
