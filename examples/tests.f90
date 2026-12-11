@@ -19,7 +19,7 @@
 ! this program; see the files LICENSE and LICENSE_EXCEPTION respectively.
 ! If not, see <http://www.gnu.org/licenses/>.
 !
-! Contributed by Vincent MAGNIN, 02-24-2011, last modified: 2026-12-10
+! Contributed by Vincent MAGNIN, 02-24-2011, last modified: 2026-12-11
 ! ****************
 ! Automated tests
 ! ****************
@@ -970,6 +970,25 @@ contains
     test_gboolean_and_strings = errors
   end function
 
+
+  subroutine run_test(name, test, errors)
+    character(len=*), intent(in) :: name
+    interface
+      integer function test()
+      end function
+    end interface
+    integer, intent(inout) :: errors
+    integer :: e
+
+    e = test()
+
+    if (e == 0) then
+      print '(2A)', "OK   ", name//"()"
+    else
+      print '(I0,2A)', e, " error(s) in ", name//"()"
+      errors = errors + e
+    end if
+  end subroutine
 end module tests
 
 
@@ -977,13 +996,12 @@ program gtk_fortran_test
   use tests
 
   implicit none
-  integer :: errors
+  integer :: errors = 0
   character(:), allocatable :: os_string
   type(c_ptr) :: ret
 
-  print '(A)', "Testing iso_c_binding with GTK and GLib..."
+  print '(A)', "Testing iso_c_binding with GTK and GLib:"
 
-  ! That function may return NULL with some OS:
   ret = g_get_os_info("PRETTY_NAME"//c_null_char)
   if (c_associated(ret)) then
     call c_f_string_copy_alloc(ret, os_string)
@@ -992,54 +1010,38 @@ program gtk_fortran_test
   end if
 
   print '(3A,I0,A1,I0,A1,I0)', "Compiled with "//compiler_version()//" on ", os_string, &
-      & ", linked to GTK ", gtk_get_major_version(),".", gtk_get_minor_version(), ".", gtk_get_micro_version()
+      & ", linked to GTK ", gtk_get_major_version(),".", gtk_get_minor_version(), &
+      & ".", gtk_get_micro_version()
 
-  print '(A)', "test_iso_c_binding()"
-  errors = test_iso_c_binding()
-  print '(A)', "test_c_char_in_out()"
-  errors = errors +  test_c_char_in_out()
-  print '(A)', "test_guchar_in_out()"
-  errors = errors +  test_guchar_in_out()
-  print '(A)', "test_gunichar_in_out()"
-  errors = errors + test_gunichar_in_out()
-  print '(A)', "test_C_string_in_out()"
-  errors = errors +  test_C_string_in_out()
-  print '(A)', "test_returned_C_strings()"
-  errors = errors + test_returned_C_strings()
-  print '(A)', "test_gvariant_type_string()"
-  errors = errors + test_gvariant_type_string()
-  print '(A)', "test_C_string_array()"
-  errors = errors + test_C_string_array()
-  print '(A)', "test_C_string_allocation()"
-  errors = errors + test_C_string_allocation()
-  print '(A)', "test_gdouble_string()"
-  errors = errors + test_gdouble_string()
-  print '(A)', "test_gdouble_in_out()"
-  errors = errors +  test_gdouble_in_out()
-  print '(A)', "test_gulong_in()"
-  errors = errors +  test_gulong_in()
-  print '(A)', "test_gulong_functions()"
-  errors = errors + test_gulong_functions()
-  print '(A)', "test_int16_in_out()"
-  errors = errors +  test_int16_in_out()
-  print '(A)', "test_uint16_in_out()"
-  errors = errors +  test_uint16_in_out()
-  print '(A)', "test_int32_in_out()"
-  errors = errors +  test_int32_in_out()
-  print '(A)', "test_uint32_in_out()"
-  errors = errors +  test_uint32_in_out()
-  print '(A)', "test_int64_in_out()"
-  errors = errors + test_int64_in_out()
-  print '(A)', "test_uint64_in_out()"
-  errors = errors + test_uint64_in_out()
-  print '(A)', "test_gint64_functions()"
-  errors = errors + test_gint64_functions()
-  print '(A)', "test_gboolean_in_out()"
-  errors = errors +  test_gboolean_in_out()
-  print '(A)', "test_gboolean_and_strings()"
-  errors = errors + test_gboolean_and_strings()
+  call run_test("test_iso_c_binding",        test_iso_c_binding,        errors)
+  call run_test("test_c_char_in_out",        test_c_char_in_out,        errors)
+  call run_test("test_guchar_in_out",        test_guchar_in_out,        errors)
+  call run_test("test_gunichar_in_out",      test_gunichar_in_out,      errors)
+  call run_test("test_C_string_in_out",      test_C_string_in_out,      errors)
+  call run_test("test_returned_C_strings",   test_returned_C_strings,   errors)
+  call run_test("test_gvariant_type_string", test_gvariant_type_string, errors)
+  call run_test("test_C_string_array",       test_C_string_array,       errors)
+  call run_test("test_C_string_allocation",  test_C_string_allocation,  errors)
+  call run_test("test_gdouble_string",       test_gdouble_string,       errors)
+  call run_test("test_gdouble_in_out",       test_gdouble_in_out,       errors)
+  call run_test("test_gulong_in",            test_gulong_in,            errors)
+  call run_test("test_gulong_functions",     test_gulong_functions,     errors)
+  call run_test("test_int16_in_out",         test_int16_in_out,         errors)
+  call run_test("test_uint16_in_out",        test_uint16_in_out,        errors)
+  call run_test("test_int32_in_out",         test_int32_in_out,         errors)
+  call run_test("test_uint32_in_out",        test_uint32_in_out,        errors)
+  call run_test("test_int64_in_out",         test_int64_in_out,         errors)
+  call run_test("test_uint64_in_out",        test_uint64_in_out,        errors)
+  call run_test("test_gint64_functions",     test_gint64_functions,     errors)
+  call run_test("test_gboolean_in_out",      test_gboolean_in_out,      errors)
+  call run_test("test_gboolean_and_strings", test_gboolean_and_strings, errors)
 
   print *
-  print '(I3, A)', errors, " errors"
+  if (errors == 0) then
+    print '(A)', "All tests passed"
+  else
+    print '(I0, A)', errors, " error(s)"
+    error stop 1
+  end if
 
 end program gtk_fortran_test
