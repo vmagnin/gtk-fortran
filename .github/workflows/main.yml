@@ -37,7 +37,8 @@ jobs:
 
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
-        run: brew install gcc gtk4 plplot
+        run: brew install gcc@15 gtk4 plplot
+        # With gfortran 16.2.0, a test in tests.f90 fails (macOS only)
 
       - name: Setup MSYS2 (Windows)
         if: runner.os == 'Windows'
