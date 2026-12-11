@@ -42,6 +42,9 @@ link = [
   "gobject-2.0",
   "glib-2.0" ]
 
+[library]
+type = ["shared", "static"]
+	  
 [install]
 library = true
 test = false
@@ -52,6 +55,8 @@ implicit-external = false
 source-form = "free"
 
 [features]
+pic.gfortran.flags = "-fPIC"
+
 demos.example = [
   # bazaar will work, but its file demo_sound.ogg won't be available:
   { name = "bazaar", source-dir = "examples", main = "bazaar.f90" },
@@ -91,3 +96,7 @@ demos.example = [
   { name = "tests_gtk_sup", source-dir = "examples", main = "tests_gtk_sup.f90" },
   { name = "tests", source-dir = "examples", main = "tests.f90" }
 ]
+
+[profiles]
+default = ["pic"]
+
